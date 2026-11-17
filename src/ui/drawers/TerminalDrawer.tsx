@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../../i18n";
 import { HOST_TERMINAL } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 import { DrawerHeader } from "./Drawer";
@@ -40,13 +41,13 @@ export function TerminalDrawer() {
     <>
       <DrawerHeader>
         <div className="min-w-0">
-          <b className="text-[18px]">Terminal</b>
-          <div className="truncate text-[13px] text-muted">Your own shell on this machine, not in a sandbox.</div>
+          <b className="text-[18px]">{t("drawer.terminal.title")}</b>
+          <div className="truncate text-[13px] text-muted">{t("drawer.terminal.intro")}</div>
         </div>
       </DrawerHeader>
       <div className="flex flex-wrap items-center gap-2 border-b-[3px] border-ink bg-cream-2 px-3 py-1.5 text-[13px]">
         <label className="text-muted" htmlFor="host-term-dir">
-          Folder
+          {t("drawer.terminal.folder")}
         </label>
         <select
           id="host-term-dir"
@@ -59,16 +60,16 @@ export function TerminalDrawer() {
             } else open(e.target.value);
           }}
         >
-          <option value="">This repo (your working copy)</option>
+          <option value="">{t("drawer.terminal.thisRepo")}</option>
           {folders.map((f) => (
             <option key={f.agent.id} value={f.path}>
-              {f.agent.name}'s folder
+              {t("drawer.terminal.agentFolder", { name: f.agent.name })}
             </option>
           ))}
-          <option value={OTHER}>{!known && !picking ? dir : "Other folder…"}</option>
+          <option value={OTHER}>{!known && !picking ? dir : t("drawer.terminal.other")}</option>
         </select>
-        <button className="btn px-2 text-[12px]" onClick={() => open(dir, true)} title="Close this shell and open a new one in the same folder">
-          New shell
+        <button className="btn px-2 text-[12px]" onClick={() => open(dir, true)} title={t("drawer.terminal.newShellHint")}>
+          {t("drawer.terminal.newShell")}
         </button>
         {picking && (
           <form
@@ -81,23 +82,23 @@ export function TerminalDrawer() {
             <input
               autoFocus
               className="min-w-0 flex-1 border-2 border-ink bg-white px-1.5 py-0.5 font-term text-[16px]"
-              placeholder="~/developer/my-app"
-              aria-label="Folder path"
+              placeholder={t("drawer.terminal.pathPlaceholder")}
+              aria-label={t("drawer.terminal.pathAria")}
               value={other}
               onChange={(e) => setOther(e.target.value)}
             />
             <button className="btn px-2 text-[12px]" disabled={!other.trim()}>
-              Open
+              {t("drawer.terminal.open")}
             </button>
             <button type="button" className="btn px-2 text-[12px]" onClick={() => setPicking(false)}>
-              Cancel
+              {t("drawer.terminal.cancel")}
             </button>
           </form>
         )}
       </div>
       {inAgent?.running && (
         <div className="border-b-[3px] border-ink bg-[#fff3cf] px-3 py-1.5 text-[13px]">
-          {inAgent.agent.name} is working in this folder. Switching branches or committing here can break {inAgent.agent.name}'s work.
+          {t("drawer.terminal.agentBusy", { name: inAgent.agent.name })}
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-hidden">

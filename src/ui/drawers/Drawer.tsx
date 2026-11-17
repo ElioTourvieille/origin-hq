@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { t } from "../../i18n";
 import { DRAWER_DEFAULT, ui, useUi } from "../../store/ui";
 import { AgentDrawer } from "./AgentDrawer";
 import { BoardsDrawer } from "./BoardsDrawer";
@@ -13,7 +14,7 @@ export function DrawerHeader({ children }: { children: ReactNode }) {
     <div className="flex items-center gap-2.5 border-b-[3px] border-ink px-3 py-2">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">{children}</div>
       <MaximizeButton />
-      <button className="btn px-2.5" aria-label="Close" onClick={() => ui.closeDrawer()}>
+      <button className="btn px-2.5" aria-label={t("drawer.close")} onClick={() => ui.closeDrawer()}>
         ✕
       </button>
     </div>
@@ -22,7 +23,7 @@ export function DrawerHeader({ children }: { children: ReactNode }) {
 
 function MaximizeButton() {
   const max = useUi((s) => s.drawerMaximized);
-  const label = max ? "Restore size" : "Maximize";
+  const label = max ? t("drawer.restore") : t("drawer.maximize");
   return (
     <button className="btn grid h-[30px] w-[34px] place-items-center px-0" aria-label={label} title={label} aria-pressed={max} onClick={() => ui.toggleDrawerMaximized()}>
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
@@ -65,8 +66,8 @@ function ResizeHandle() {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize panel"
-      title="Drag to resize. Double-click to reset."
+      aria-label={t("drawer.resize")}
+      title={t("drawer.resizeHint")}
       className="group absolute -left-[9px] top-0 z-10 flex h-full w-[12px] cursor-col-resize justify-center"
       onPointerDown={down}
       onPointerMove={move}
@@ -93,7 +94,7 @@ export function DrawerHost() {
         className="fixed inset-0 z-30 grid place-items-center bg-[rgba(36,26,46,0.55)] p-4"
         role="dialog"
         aria-modal="true"
-        aria-label="Boards"
+        aria-label={t("drawer.boards.title")}
         onMouseDown={(e) => e.target === e.currentTarget && ui.closeDrawer()}
       >
         <motion.div
@@ -118,7 +119,7 @@ export function DrawerHost() {
           transition={{ duration: reduce ? 0 : 0.28, ease: [0.3, 0, 0.2, 1] }}
           className={`panel fixed bottom-4 right-4 top-[74px] z-20 flex flex-col ${maximized ? "left-4" : ""}`}
           style={maximized ? undefined : { width: `min(${width}px, calc(100vw - 32px))` }}
-          aria-label="Details"
+          aria-label={t("drawer.details")}
         >
           {!maximized && <ResizeHandle />}
           {drawer.kind === "agent" && <AgentDrawer id={drawer.id} initialTab={drawer.tab} />}

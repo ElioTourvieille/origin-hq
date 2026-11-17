@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { t } from "../../i18n";
 import { CLI_LABEL, HUMAN_ID, type AccessRequest, type AgentConfig, type AgentStatus, type OfficeSnapshot } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 import { ui, type AgentTab } from "../../store/ui";
@@ -17,7 +18,7 @@ export function AgentDrawer({ id, initialTab }: { id: string; initialTab?: Agent
     return (
       <>
         <DrawerHeader>
-          <b>Agent removed</b>
+          <b>{t("drawer.agent.removed")}</b>
         </DrawerHeader>
       </>
     );
@@ -35,7 +36,7 @@ export function AgentDrawer({ id, initialTab }: { id: string; initialTab?: Agent
             <StateChip state={status.state} />
           </div>
           <div className="truncate font-term text-[17px] text-muted">
-            {agent.role} · {CLI_LABEL[agent.cli]}{agent.model ? ` ${agent.model}` : ""} · {agent.mode === "sandbox" ? "Docker Sandbox" : "Local mode"}
+            {agent.role} · {CLI_LABEL[agent.cli]}{agent.model ? ` ${agent.model}` : ""} · {agent.mode === "sandbox" ? "Docker Sandbox" : t("drawer.agent.modeLocal")}
           </div>
         </div>
       </DrawerHeader>
@@ -46,7 +47,7 @@ export function AgentDrawer({ id, initialTab }: { id: string; initialTab?: Agent
         status.note && (
           <div className={`border-b-[3px] border-ink px-3 py-1.5 text-[14px] ${status.state === "needs-input" ? "bg-[#ffe1ea] text-red" : "bg-cream-2"}`}>
             {status.note}
-            {status.state === "needs-input" && <span className="ml-2 text-muted">— answer in the terminal and press Enter</span>}
+            {status.state === "needs-input" && <span className="ml-2 text-muted">{t("drawer.agent.answerInTerminal")}</span>}
           </div>
         )
       )}
@@ -57,11 +58,11 @@ export function AgentDrawer({ id, initialTab }: { id: string; initialTab?: Agent
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: "terminal", label: "Terminal" },
-            { id: "shell", label: "Shell" },
-            { id: "task", label: "Task" },
-            { id: "sandbox", label: "Sandbox" },
-            { id: "messages", label: `Messages${unread ? ` · ${unread}` : ""}` },
+            { id: "terminal", label: t("drawer.agent.tab.terminal") },
+            { id: "shell", label: t("drawer.agent.tab.shell") },
+            { id: "task", label: t("drawer.agent.tab.task") },
+            { id: "sandbox", label: t("drawer.agent.tab.sandbox") },
+            { id: "messages", label: `${t("drawer.agent.tab.messages")}${unread ? ` · ${unread}` : ""}` },
           ]}
         />
       </div>
@@ -89,12 +90,12 @@ function ShellTab({ agent, status }: { agent: AgentConfig; status: AgentStatus }
     if (running) officeActions.openShell(agent.id);
   }, [agent.id, running, n]);
   if (!running)
-    return <div className="p-4 text-[14px] text-muted">Start {agent.name} first. The shell opens inside {agent.mode === "sandbox" ? "their sandbox" : "their folder"}.</div>;
+    return <div className="p-4 text-[14px] text-muted">{t("drawer.agent.shellStartFirst", { name: agent.name, where: agent.mode === "sandbox" ? t("drawer.agent.whereSandbox") : t("drawer.agent.whereFolder") })}</div>;
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 border-b-[3px] border-ink bg-cream-2 px-3 py-1 text-[12px] text-muted">
         <span className="min-w-0 flex-1 truncate">
-          {agent.mode === "sandbox" ? `A shell in ${agent.name}'s sandbox, beside the agent` : `Your shell in ${agent.name}'s folder`}
+          {t(agent.mode === "sandbox" ? "drawer.agent.shellInSandbox" : "drawer.agent.shellInFolder", { name: agent.name })}
         </span>
         <button
           className="btn px-2 text-[12px] text-ink"
@@ -103,7 +104,7 @@ function ShellTab({ agent, status }: { agent: AgentConfig; status: AgentStatus }
             setN((x) => x + 1);
           }}
         >
-          New shell
+          {t("drawer.agent.newShell")}
         </button>
       </div>
       <div className="min-h-0 flex-1">
@@ -132,21 +133,21 @@ function BlockedRequests({ agent }: { agent: AgentConfig }) {
     <div className="border-b-[3px] border-ink bg-[#fff1d6] px-3 py-1.5 text-[13px]">
       <div className="flex items-center gap-2">
         <b className="flex-1">
-          Blocked by the sandbox · {approvals.length}
+          {t("drawer.agent.blockedBySandbox", { n: approvals.length })}
         </b>
         <button
           className="text-[12px] underline disabled:opacity-50"
           disabled={busy}
           onClick={() => {
             const hosts = [...new Set(approvals.map((a) => a.title ?? a.host))];
-            const list = hosts.slice(0, 15).join("\n") + (hosts.length > 15 ? `\n…and ${hosts.length - 15} more` : "");
-            if (window.confirm(`Allow all ${hosts.length} for ${agent.name}'s sandbox?\n\n${list}\n\nOnly allow sites you trust. You can remove them later in Settings → Sandbox.`)) act("all", "allow");
+            const list = hosts.slice(0, 15).join("\n") + (hosts.length > 15 ? `\n${t("drawer.agent.andMore", { n: hosts.length - 15 })}` : "");
+            if (window.confirm(t("drawer.agent.allowAllConfirm", { n: hosts.length, name: agent.name, list }))) act("all", "allow");
           }}
         >
-          Allow all
+          {t("drawer.agent.allowAll")}
         </button>
         <button className="text-[12px] underline disabled:opacity-50" disabled={busy} onClick={() => act("all", "dismiss")}>
-          Dismiss all
+          {t("drawer.agent.dismissAll")}
         </button>
       </div>
       <ul className="mt-1">
@@ -156,17 +157,17 @@ function BlockedRequests({ agent }: { agent: AgentConfig }) {
               {a.title ?? a.host}
             </span>
             <button className="btn px-1.5 text-[11px]" disabled={busy} onClick={() => act(a.id, "allow")}>
-              Allow
+              {t("drawer.agent.allow")}
             </button>
             <button className="btn px-1.5 text-[11px]" disabled={busy} onClick={() => act(a.id, "dismiss")}>
-              Dismiss
+              {t("drawer.agent.dismiss")}
             </button>
           </li>
         ))}
       </ul>
       {approvals.length > 3 && (
         <button className="text-[12px] underline" onClick={() => setOpen(!open)}>
-          {open ? "Show fewer" : `Show all ${approvals.length}`}
+          {open ? t("drawer.agent.showFewer") : t("drawer.agent.showAllN", { n: approvals.length })}
         </button>
       )}
     </div>
@@ -178,18 +179,18 @@ function AccessCard({ request, agent }: { request: AccessRequest; agent: AgentCo
   return (
     <div className="border-b-[3px] border-ink bg-[#ffe1ea] px-3 py-2">
       <div className="text-[14px] text-red">
-        <b>{agent.name}</b> wants to reach <b className="font-term text-[17px]">{request.domain}</b>
+        <b>{agent.name}</b> {t("drawer.agent.wantsToReach")} <b className="font-term text-[17px]">{request.domain}</b>
       </div>
       <div className="mb-2 text-[13px] text-muted">“{request.reason}”</div>
       <div className="flex flex-wrap gap-2">
         <button className="btn px-2 text-[13px]" onClick={() => officeActions.resolveAccess(request.id, "agent")}>
-          Allow for {agent.name}
+          {t("drawer.agent.allowFor", { name: agent.name })}
         </button>
         <button className="btn px-2 text-[13px]" onClick={() => officeActions.resolveAccess(request.id, "everyone")}>
-          Allow for everyone
+          {t("drawer.agent.allowEveryone")}
         </button>
         <button className="btn px-2 text-[13px]" onClick={() => officeActions.resolveAccess(request.id, "deny")}>
-          Deny
+          {t("drawer.agent.deny")}
         </button>
       </div>
     </div>
@@ -205,23 +206,23 @@ function SessionBar({ agent, status }: { agent: AgentConfig; status: AgentStatus
   return (
     <div className="flex items-center gap-2 border-b-[3px] border-ink bg-cream px-3 py-1.5 text-[13px]">
       <span className={`chip chip-dot ${s.state === "starting" ? "blink" : ""}`} style={{ ["--c" as string]: SESSION_COLOR[s.state] }}>
-        {s.state === "running" ? "Session running" : s.state === "starting" ? "Starting" : s.state === "failed" ? "Failed" : "Stopped"}
+        {t(`drawer.agent.session.${s.state}`)}
       </span>
       <span className="min-w-0 flex-1 truncate font-term text-[15px] text-muted" title={s.workspace ?? undefined}>
         {s.state === "starting" ? s.detail : (s.workspace ?? "")}
       </span>
       {s.workspace && live && (
-        <button className="btn px-2 text-[12px]" onClick={() => officeActions.openWorkspace(agent.id)} title="Open the agent's folder">
-          Open folder
+        <button className="btn px-2 text-[12px]" onClick={() => officeActions.openWorkspace(agent.id)} title={t("drawer.agent.openFolderHint")}>
+          {t("drawer.agent.openFolder")}
         </button>
       )}
       {s.state === "running" || s.state === "starting" ? (
         <button className="btn px-2 text-[12px]" disabled={s.state === "starting"} onClick={() => officeActions.stopAgent(agent.id)}>
-          Stop
+          {t("drawer.agent.stop")}
         </button>
       ) : (
         <button className="btn px-2 text-[12px]" onClick={() => officeActions.startAgent(agent.id)}>
-          Start
+          {t("drawer.agent.start")}
         </button>
       )}
     </div>
@@ -236,30 +237,30 @@ function NotRunning({ agent, status }: { agent: AgentConfig; status: AgentStatus
     <div className="grid h-full place-items-center bg-navy-2 p-6 text-center text-[#dfe6ff]">
       <div className="max-w-[380px]">
         {s.state === "starting" ? (
-          <p className="blink font-term text-[22px]">{s.detail ?? "Starting…"}</p>
+          <p className="blink font-term text-[22px]">{s.detail ?? t("drawer.agent.starting")}</p>
         ) : (
           <>
-            <p className="mb-2 font-term text-[22px]">{s.state === "failed" ? `${agent.name} could not start` : `${agent.name} isn't running`}</p>
+            <p className="mb-2 font-term text-[22px]">{s.state === "failed" ? t("drawer.agent.couldNotStart", { name: agent.name }) : t("drawer.agent.notRunning", { name: agent.name })}</p>
             {s.detail && <pre className="mb-3 whitespace-pre-wrap border-2 border-red px-2 py-1 text-left font-term text-[16px] text-[#ffd0dc]">{s.detail}</pre>}
             <p className="mb-4 text-[13px] text-[#9aa6d1]">
               {agent.mode === "sandbox"
-                ? `Start runs ${CLI_LABEL[agent.cli]} in a Docker Sandbox on this agent's own copy of the repo.`
-                : `Start runs ${CLI_LABEL[agent.cli]} locally in this agent's own copy of the repo, with permission prompts on.`}
+                ? t("drawer.agent.startInfoSandbox", { cli: CLI_LABEL[agent.cli] })
+                : t("drawer.agent.startInfoLocal", { cli: CLI_LABEL[agent.cli] })}
             </p>
             {agent.cli === "codex" && (
               <p className="mb-4 text-[12px] text-[#ffc14d]">
-                First start only: Codex asks you to trust this folder and HQ's hooks. Choose <b>Yes</b>, then <b>Trust all and continue</b>, in the terminal.
+                {t("drawer.agent.codexTrust")} <b>{"Yes"}</b>, {t("drawer.agent.codexThen")} <b>{"Trust all and continue"}</b>{t("drawer.agent.codexAfter")}
               </p>
             )}
             <p className="hidden">
             </p>
             <div className="flex justify-center gap-2">
               <button className="btn text-ink" onClick={() => officeActions.startAgent(agent.id)}>
-                Start {agent.name}
+                {t("drawer.agent.startName", { name: agent.name })}
               </button>
               {blocked && (
                 <button className="btn text-ink" onClick={() => ui.openSetup()}>
-                  Setup checklist
+                  {t("drawer.agent.setupChecklist")}
                 </button>
               )}
             </div>
@@ -280,8 +281,8 @@ function TaskTab({ snap, agent, taskId }: { snap: OfficeSnapshot; agent: AgentCo
   if (agent.isLead) {
     return (
       <div className="scroll-thin h-full overflow-y-auto p-4">
-        <SectionTitle>Planning</SectionTitle>
-        <p className="mb-3 text-[15px]">The lead plans and assigns work through the HQ Team MCP. It writes no app code.</p>
+        <SectionTitle>{t("drawer.agent.planning")}</SectionTitle>
+        <p className="mb-3 text-[15px]">{t("drawer.agent.planningNote")}</p>
         {active.map((b) => {
           const tasks = snap.tasks.filter((t) => t.boardId === b.id);
           const count = (s: string) => tasks.filter((t) => t.status === s).length;
@@ -289,7 +290,7 @@ function TaskTab({ snap, agent, taskId }: { snap: OfficeSnapshot; agent: AgentCo
             <button key={b.id} className="panel mb-2 block w-full px-3 py-2 text-left" onClick={() => ui.openBoards(b.id)}>
               <b>{b.title}</b>
               <div className="font-term text-[17px] text-muted">
-                {count("todo")} to do · {count("in-progress")} in progress · {count("in-review")} in review · {count("done")} done
+                {t("drawer.agent.counts", { todo: count("todo"), doing: count("in-progress"), review: count("in-review"), done: count("done") })}
               </div>
             </button>
           );
@@ -300,22 +301,22 @@ function TaskTab({ snap, agent, taskId }: { snap: OfficeSnapshot; agent: AgentCo
 
   return (
     <div className="scroll-thin h-full overflow-y-auto p-4">
-      <SectionTitle>Current task</SectionTitle>
+      <SectionTitle>{t("drawer.agent.currentTask")}</SectionTitle>
       {task ? (
         <div className="panel mb-4 px-3 py-2">
           <div className="font-term text-[18px] text-muted">{task.id} · {snap.boards.find((b) => b.id === task.boardId)?.title}</div>
           <b className="text-[17px]">{task.title}</b>
-          <div className="mt-1 text-[14px]">Status: {task.status}{task.note ? ` — ${task.note}` : ""}</div>
+          <div className="mt-1 text-[14px]">{t("drawer.agent.status", { status: t(`drawer.taskStatus.${task.status}`) })}{task.note ? ` — ${task.note}` : ""}</div>
           {task.description && <p className="mt-1 whitespace-pre-wrap text-[14px]">{task.description}</p>}
           {!!task.files?.length && (
             <div className="mt-1 text-[13px]">
-              Files: {task.files.map((f) => <code key={f} className="mr-1 bg-cream-2 px-1 font-term text-[15px]">{f}</code>)}
+              {t("drawer.files")} {task.files.map((f) => <code key={f} className="mr-1 bg-cream-2 px-1 font-term text-[15px]">{f}</code>)}
             </div>
           )}
-          {task.doneWhen && <div className="mt-1 text-[13px]"><b>Done when:</b> {task.doneWhen}</div>}
+          {task.doneWhen && <div className="mt-1 text-[13px]"><b>{t("drawer.doneWhen")}</b> {task.doneWhen}</div>}
           {task.needs.length > 0 && (
             <div className="text-[14px]">
-              Needs: {task.needs.map((n) => `${n} (${snap.tasks.find((t) => t.id === n)?.status ?? "?"})`).join(", ")}
+              {t("drawer.agent.needs")} {task.needs.map((n) => { const st = snap.tasks.find((x) => x.id === n)?.status; return `${n} (${st ? t(`drawer.taskStatus.${st}`) : "?"})`; }).join(", ")}
             </div>
           )}
           {pr && (
@@ -324,17 +325,17 @@ function TaskTab({ snap, agent, taskId }: { snap: OfficeSnapshot; agent: AgentCo
                 PR #{pr.number}
               </button>
               <ReviewChip review={pr.review} merged={pr.merged} />
-              {pr.openComments > 0 && <span>{pr.openComments} comments</span>}
+              {pr.openComments > 0 && <span>{t(pr.openComments === 1 ? "drawer.agent.comments.one" : "drawer.agent.comments.other", { n: pr.openComments })}</span>}
             </div>
           )}
         </div>
       ) : (
-        <p className="mb-4 text-[15px] text-muted">No task right now.</p>
+        <p className="mb-4 text-[15px] text-muted">{t("drawer.agent.noTask")}</p>
       )}
-      <SectionTitle>Assign a task</SectionTitle>
+      <SectionTitle>{t("drawer.agent.assignTask")}</SectionTitle>
       <div className="flex gap-2">
-        <select className="field" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Task to assign">
-          <option value="">Pick a to-do task…</option>
+        <select className="field" value={pick} onChange={(e) => setPick(e.target.value)} aria-label={t("drawer.agent.taskToAssign")}>
+          <option value="">{t("drawer.agent.pickTask")}</option>
           {free.map((t) => (
             <option key={t.id} value={t.id}>
               {t.id} {t.title}
@@ -342,10 +343,10 @@ function TaskTab({ snap, agent, taskId }: { snap: OfficeSnapshot; agent: AgentCo
           ))}
         </select>
         <button className="btn" disabled={!pick} onClick={() => (officeActions.assignTask(pick, agent.id), setPick(""))}>
-          Assign
+          {t("drawer.agent.assign")}
         </button>
       </div>
-      <p className="mt-1 text-[12px] text-muted">If {agent.name} is free, the lead tells them to start right away.</p>
+      <p className="mt-1 text-[12px] text-muted">{t("drawer.agent.assignNote", { name: agent.name })}</p>
     </div>
   );
 }
@@ -363,62 +364,62 @@ function SandboxTab({ snap, agent }: { snap: OfficeSnapshot; agent: AgentConfig 
   );
   return (
     <div className="scroll-thin h-full overflow-y-auto p-4">
-      <SectionTitle>Sandbox</SectionTitle>
+      <SectionTitle>{t("drawer.agent.sandboxTitle")}</SectionTitle>
       <div className="panel mb-4 px-3 py-1">
-        {row("Mode", agent.mode === "sandbox" ? "Docker Sandbox (microVM), full access inside the VM" : "Local worktree, permission prompts on")}
+        {row(t("drawer.agent.row.mode"), agent.mode === "sandbox" ? t("drawer.agent.modeSandboxValue") : t("drawer.agent.modeLocalValue"))}
         {row(
-          "Resources",
+          t("drawer.agent.row.resources"),
           <>
-            {sb.resources.cpus || sb.resources.memoryGb ? `${sb.resources.cpus ?? "all"} CPUs · ${sb.resources.memoryGb ?? "default"} GB` : "sbx default"}
-            {actual && <span className="text-muted"> (now {actual.cpus} CPUs · {actual.memoryGb} GB)</span>}
+            {sb.resources.cpus || sb.resources.memoryGb ? `${sb.resources.cpus ? t("drawer.agent.cpus", { n: sb.resources.cpus }) : t("drawer.agent.cpusAll")} · ${sb.resources.memoryGb ? t("drawer.agent.mem", { n: sb.resources.memoryGb }) : t("drawer.agent.memDefault")}` : t("drawer.agent.sbxDefault")}
+            {actual && <span className="text-muted"> {t("drawer.agent.actual", { cpus: actual.cpus, mem: actual.memoryGb })}</span>}
           </>,
         )}
-        {row("Network", `base: ${snap.sbx.basePolicy}`)}
-        {row("Allowed", sb.allow.length ? sb.allow.join(", ") : "—")}
-        {row("Blocked", sb.deny.length ? sb.deny.join(", ") : "—")}
+        {row(t("drawer.agent.row.network"), t("drawer.agent.base", { policy: t(`settings.sandbox.baseShort.${snap.sbx.basePolicy}`) }))}
+        {row(t("drawer.agent.row.allowed"), sb.allow.length ? sb.allow.join(", ") : "—")}
+        {row(t("drawer.agent.row.blocked"), sb.deny.length ? sb.deny.join(", ") : "—")}
         {row(
-          "MCP servers",
+          t("drawer.agent.row.mcp"),
           agent.mode !== "sandbox" ? (
-            <span className="text-muted">Sandbox mode only</span>
+            <span className="text-muted">{t("drawer.ports.sandboxOnly")}</span>
           ) : (agent.mcp ?? []).length ? (
             (agent.mcp ?? []).map((n) => (
-              <span key={n} className="chip mb-1 mr-1 font-term text-[14px]" title={(snap.mcp?.attached[agent.id] ?? []).includes(n) ? "Attached" : "Attaches on next start"}>
+              <span key={n} className="chip mb-1 mr-1 font-term text-[14px]" title={(snap.mcp?.attached[agent.id] ?? []).includes(n) ? t("drawer.agent.mcpAttached") : t("drawer.agent.mcpNext")}>
                 {n}
-                {(snap.mcp?.attached[agent.id] ?? []).includes(n) ? "" : " · next start"}
+                {(snap.mcp?.attached[agent.id] ?? []).includes(n) ? "" : ` · ${t("drawer.agent.mcpNextShort")}`}
               </span>
             ))
           ) : (
             <button className="text-[13px] underline" onClick={() => ui.openSettings("mcp")}>
-              None — add in Settings → MCP
+              {t("drawer.agent.mcpNone")}
             </button>
           ),
         )}
-        {row("Ports", <PortsRow agent={agent} running={snap.agents.find((a) => a.agentId === agent.id)?.session.state === "running"} />)}
-        {row("HQ access", <span className="font-term text-[17px]">localhost / host.docker.internal :{snap.config.project.hqPort} (added by HQ)</span>)}
+        {row(t("drawer.agent.row.ports"), <PortsRow agent={agent} running={snap.agents.find((a) => a.agentId === agent.id)?.session.state === "running"} />)}
+        {row(t("drawer.agent.row.hqAccess"), <span className="font-term text-[17px]">localhost / host.docker.internal :{snap.config.project.hqPort} {t("drawer.agent.addedByHq")}</span>)}
         {row(
-          "Service keys",
-          [...snap.sbx.globalKeys.map((k) => `${k} (all)`), ...(snap.sbx.agents[agent.id]?.keys ?? [])].map((k) => (
+          t("drawer.agent.row.serviceKeys"),
+          [...snap.sbx.globalKeys.map((k) => `${k} ${t("drawer.agent.keyAll")}`), ...(snap.sbx.agents[agent.id]?.keys ?? [])].map((k) => (
             <span key={k} className="chip mb-1 mr-1 font-term text-[14px]">
               {k}
             </span>
           )),
         )}
-        {row("App variables", snap.sbx.agents[agent.id]?.envFile.exists ? "env file set" : "—")}
-        {row("Skills", agent.skills.join(", ") || "—")}
+        {row(t("drawer.agent.row.appVars"), snap.sbx.agents[agent.id]?.envFile.exists ? t("drawer.agent.envFileSet") : "—")}
+        {row(t("drawer.agent.row.skills"), agent.skills.join(", ") || "—")}
       </div>
       {env && (
         <>
-          <SectionTitle>Environment</SectionTitle>
+          <SectionTitle>{t("drawer.agent.environment")}</SectionTitle>
           <button className="panel mb-4 block w-full px-3 py-2 text-left" onClick={() => ui.openEnv(env.name)}>
             <div className="font-term text-[17px]">{env.url}</div>
             <div className="text-[14px] text-muted">
-              {env.status} · deployed {ago(env.lastDeployAt, now)} ago
+              {t(`drawer.env.status.${env.status}`)} · {t("drawer.agent.deployed", { time: ago(env.lastDeployAt, now) })}
             </div>
           </button>
         </>
       )}
       <button className="btn" onClick={() => ui.openSettings("sandbox", agent.id)}>
-        Edit sandbox settings
+        {t("drawer.agent.editSandbox")}
       </button>
     </div>
   );
@@ -429,7 +430,7 @@ function MessagesTab({ snap, agent }: { snap: OfficeSnapshot; agent: AgentConfig
   const [draft, setDraft] = useState("");
   const list = snap.messages.filter((m) => m.fromId === agent.id || m.toId === agent.id);
   const who = (id: string) =>
-    id === HUMAN_ID ? { name: "You", color: "#ffec27" } : id === "hq" ? { name: "HQ", color: "#3ee0d0" } : snap.config.team.find((a) => a.id === id);
+    id === HUMAN_ID ? { name: t("drawer.agent.you"), color: "#ffec27" } : id === "hq" ? { name: "HQ", color: "#3ee0d0" } : snap.config.team.find((a) => a.id === id);
   const running = snap.agents.find((a) => a.agentId === agent.id)?.session.state === "running";
   const send = () => {
     if (!draft.trim()) return;
@@ -439,9 +440,9 @@ function MessagesTab({ snap, agent }: { snap: OfficeSnapshot; agent: AgentConfig
   return (
     <div className="flex h-full flex-col">
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto p-4">
-        <SectionTitle>Team MCP messages</SectionTitle>
-        <p className="mb-3 text-[13px] text-muted">Agents can't reach each other's sandboxes. Every message goes through HQ.</p>
-        {list.length === 0 && <p className="text-[15px] text-muted">No messages yet.</p>}
+        <SectionTitle>{t("drawer.agent.messagesTitle")}</SectionTitle>
+        <p className="mb-3 text-[13px] text-muted">{t("drawer.agent.messagesNote")}</p>
+        {list.length === 0 && <p className="text-[15px] text-muted">{t("drawer.agent.noMessages")}</p>}
         <ul className="flex flex-col gap-2">
           {list.map((m) => {
             const out = m.fromId === agent.id;
@@ -450,7 +451,7 @@ function MessagesTab({ snap, agent }: { snap: OfficeSnapshot; agent: AgentConfig
               <li key={m.id} className={`border-2 border-ink px-2.5 py-1.5 ${out ? "ml-8 bg-white" : "mr-8 bg-cream-2"}`}>
                 <div className="flex items-center gap-1.5 text-[13px] text-muted">
                   {other && <Dot color={other.color} size={8} />}
-                  {out ? `To ${other?.name ?? "?"}` : `From ${other?.name ?? "?"}`}
+                  {t(out ? "drawer.agent.to" : "drawer.agent.from", { name: other?.name ?? "?" })}
                   <span className="ml-auto font-term text-[15px]">{ago(m.at, now)}</span>
                 </div>
                 <div className="text-[15px]">{m.text}</div>
@@ -466,13 +467,13 @@ function MessagesTab({ snap, agent }: { snap: OfficeSnapshot; agent: AgentConfig
           send();
         }}
       >
-        <input className="field" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message ${agent.name}…`} aria-label={`Message ${agent.name}`} />
+        <input className="field" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("drawer.agent.messagePlaceholder", { name: agent.name })} aria-label={t("drawer.agent.messageAria", { name: agent.name })} />
         <button className="btn" type="submit" disabled={!draft.trim()}>
-          Send
+          {t("drawer.agent.send")}
         </button>
       </form>
       <p className="bg-cream px-2 pb-1.5 text-[11px] text-muted">
-        {running ? "Delivered now if idle, otherwise when the current turn ends." : `${agent.name} isn't running; it's delivered after Start.`}
+        {running ? t("drawer.agent.deliveredNow") : t("drawer.agent.deliveredAfterStart", { name: agent.name })}
       </p>
     </div>
   );

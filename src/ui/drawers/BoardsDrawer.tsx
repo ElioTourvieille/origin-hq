@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../i18n";
 import type { BoardStatus, Task, TaskStatus } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 import { ui, useUi } from "../../store/ui";
@@ -6,14 +7,14 @@ import { Dot } from "../kit";
 import { DrawerHeader } from "./Drawer";
 
 const COLUMNS: { id: TaskStatus; label: string; color: string }[] = [
-  { id: "todo", label: "To do", color: "#83769c" },
-  { id: "in-progress", label: "Doing", color: "#29adff" },
-  { id: "in-review", label: "Review", color: "#ffa300" },
-  { id: "done", label: "Done", color: "#00e436" },
-  { id: "blocked", label: "Blocked", color: "#ff004d" },
+  { id: "todo", label: t("drawer.boards.col.todo"), color: "#83769c" },
+  { id: "in-progress", label: t("drawer.boards.col.in-progress"), color: "#29adff" },
+  { id: "in-review", label: t("drawer.boards.col.in-review"), color: "#ffa300" },
+  { id: "done", label: t("drawer.boards.col.done"), color: "#00e436" },
+  { id: "blocked", label: t("drawer.boards.col.blocked"), color: "#ff004d" },
 ];
 
-const STATUS_LABEL: Record<BoardStatus, string> = { active: "Active", planned: "Planned", done: "Done" };
+const STATUS_LABEL: Record<BoardStatus, string> = { active: t("drawer.boards.status.active"), planned: t("drawer.boards.status.planned"), done: t("drawer.boards.status.done") };
 
 export function BoardsDrawer({ initialBoardId }: { initialBoardId?: string }) {
   const snap = useOffice((s) => s.snap);
@@ -29,8 +30,8 @@ export function BoardsDrawer({ initialBoardId }: { initialBoardId?: string }) {
   return (
     <>
       <DrawerHeader>
-        <b className="text-[18px]">Boards</b>
-        <span className="text-[14px] text-muted">{boards.length} in {snap.config.project.name}</span>
+        <b className="text-[18px]">{t("drawer.boards.title")}</b>
+        <span className="text-[14px] text-muted">{t("drawer.boards.count", { n: boards.length, project: snap.config.project.name })}</span>
       </DrawerHeader>
       <div className="flex flex-wrap gap-1.5 border-b-[3px] border-ink px-3 py-2">
         {boards.map((b) => (
@@ -42,7 +43,7 @@ export function BoardsDrawer({ initialBoardId }: { initialBoardId?: string }) {
       </div>
       {board && (
         <div className="flex items-center gap-2 border-b-[3px] border-ink bg-cream-2 px-3 py-1.5 text-[14px]">
-          <span className="text-muted">Status</span>
+          <span className="text-muted">{t("drawer.boards.statusLabel")}</span>
           <select
             className="field w-[120px] py-0 text-[14px]"
             value={board.status}
@@ -54,9 +55,9 @@ export function BoardsDrawer({ initialBoardId }: { initialBoardId?: string }) {
               </option>
             ))}
           </select>
-          <span className="text-[12px] text-muted">Agents only pick tasks from active boards.</span>
+          <span className="text-[12px] text-muted">{t("drawer.boards.activeHint")}</span>
           <button className="btn ml-auto px-2 text-[13px]" disabled={shownOnWall} onClick={() => ui.showBoardOnWall(board.id)}>
-            {shownOnWall ? "On the wall" : "Show on wall"}
+            {shownOnWall ? t("drawer.boards.onWall") : t("drawer.boards.showOnWall")}
           </button>
         </div>
       )}
@@ -77,7 +78,7 @@ export function BoardsDrawer({ initialBoardId }: { initialBoardId?: string }) {
             </div>
           );
         })}
-        {tasks.length === 0 && <p className="col-span-full p-6 text-center text-muted">No tasks on this board yet. The lead adds tasks when a board is active.</p>}
+        {tasks.length === 0 && <p className="col-span-full p-6 text-center text-muted">{t("drawer.boards.empty")}</p>}
       </div>
     </>
   );
@@ -96,7 +97,7 @@ function TaskCard({ task }: { task: Task }) {
       </div>
       <div
         className={`text-[14px] font-semibold leading-tight ${task.status === "done" ? "line-through" : ""}`}
-        title={[task.description, task.files?.length ? `Files: ${task.files.join(", ")}` : "", task.doneWhen ? `Done when: ${task.doneWhen}` : ""].filter(Boolean).join("\n\n") || undefined}
+        title={[task.description, task.files?.length ? `${t("drawer.files")} ${task.files.join(", ")}` : "", task.doneWhen ? `${t("drawer.doneWhen")} ${task.doneWhen}` : ""].filter(Boolean).join("\n\n") || undefined}
       >
         {task.title}
       </div>
@@ -107,18 +108,18 @@ function TaskCard({ task }: { task: Task }) {
             <Dot color={owner.color} size={8} /> {owner.name}
           </>
         ) : (
-          <span className="text-muted">Unassigned</span>
+          <span className="text-muted">{t("drawer.boards.unassigned")}</span>
         )}
       </div>
-      {blockedBy.length > 0 && task.status === "todo" && <div className="text-[12px] text-red">Waits on {blockedBy.join(", ")}</div>}
+      {blockedBy.length > 0 && task.status === "todo" && <div className="text-[12px] text-red">{t("drawer.boards.waitsOn", { list: blockedBy.join(", ") })}</div>}
       {task.status === "todo" && (
         <select
           className="field mt-1 py-0 text-[12px]"
           value=""
           onChange={(e) => e.target.value && officeActions.assignTask(task.id, e.target.value)}
-          aria-label={`Assign ${task.id}`}
+          aria-label={t("drawer.boards.assignAria", { id: task.id })}
         >
-          <option value="">Assign to…</option>
+          <option value="">{t("drawer.boards.assignTo")}</option>
           {workers.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name} ({a.role})

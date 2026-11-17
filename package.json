@@ -50,7 +50,7 @@
     "dev:hq": "concurrently -k -n hq,ui -c magenta,cyan \"tsx watch server/main.ts --dev\" \"vite\"",
     "hq": "vite build --logLevel warn && tsx server/main.ts",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p server",
-    "test:unit": "tsx --test scripts/unit/rename-guard.test.ts scripts/unit/i18n.test.ts",
+    "test:unit": "tsx --test scripts/unit/rename-guard.test.ts scripts/unit/i18n.test.ts scripts/unit/i18n-guard.test.ts scripts/unit/ago.test.ts",
     "build": "tsc --noEmit -p . && tsc --noEmit -p server && vite build && node scripts/build-server.mjs",
     "preview": "vite preview",
     "prepack": "npm run build",

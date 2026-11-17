@@ -90,9 +90,9 @@ export function useNow(ms = 1000): number {
 
 export function ago(iso: string, now: number): string {
   const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
-  if (s < 60) return `${s}s`;
+  if (s < 60) return `${s}${t("kit.ago.s")}`;
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m`;
+  if (m < 60) return `${m}${t("kit.ago.m")}`;
   const h = Math.floor(m / 60);
-  return h < 24 ? `${h}h` : `${Math.floor(h / 24)}d`;
+  return h < 24 ? `${h}${t("kit.ago.h")}` : `${Math.floor(h / 24)}${t("kit.ago.d")}`;
 }

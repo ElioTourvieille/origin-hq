@@ -113,7 +113,7 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
           </button>
         </div>
         <p className="mb-3 text-[13px] text-muted">
-          {t("settings.sandbox.networkIntro", { policy: sbx.basePolicy })}{" "}
+          {t("settings.sandbox.networkIntro", { policy: t(`settings.sandbox.baseShort.${sbx.basePolicy}`) })}{" "}
           <code className="font-term text-[15px]">{"sbx policy allow/deny network --sandbox"}</code>.
         </p>
         <div className="grid grid-cols-2 gap-4">
@@ -186,7 +186,7 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
           {t("settings.sandbox.baseNote.consequence")} <code className="font-term text-[14px]">localhost:{port}</code> {t("settings.sandbox.baseNote.and")}{" "}
           <code className="font-term text-[14px]">host.docker.internal:{port}</code> {t("settings.sandbox.baseNote.reach")}{" "}
           <a className="underline" href="https://docs.docker.com/ai/sandboxes/security/" target="_blank" rel="noreferrer">
-            Docs ↗
+            {t("settings.sandbox.docsLink")}
           </a>
         </p>
       </section>

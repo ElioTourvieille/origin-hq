@@ -1,4 +1,5 @@
 import type { PullRequest } from "../../data/types";
+import { t } from "../../i18n";
 import { reviewToolLabel, useOffice } from "../../store/office";
 import { ui } from "../../store/ui";
 import { ago, Dot, ReviewChip, SectionTitle, useNow } from "../kit";
@@ -24,8 +25,8 @@ export function PrDrawer() {
             <button className="underline" onClick={() => author && ui.openAgent(author.id)}>
               {author?.name ?? (pr.authorId || "—")}
             </button>
-            · {ago(pr.openedAt, now)} ago
-            {!pr.merged && <> · {pr.openComments} open comment{pr.openComments === 1 ? "" : "s"}{pr.conflict ? " · merge conflict" : ""}</>}
+            · {t("drawer.ago", { time: ago(pr.openedAt, now) })}
+            {!pr.merged && <> · {t(pr.openComments === 1 ? "drawer.pr.comments.one" : "drawer.pr.comments.other", { n: pr.openComments })}{pr.conflict ? ` · ${t("drawer.pr.conflict")}` : ""}</>}
           </div>
           {pr.reviewNote && !pr.merged && <div className="text-[12px] text-[#a35d00]">{pr.reviewNote}</div>}
         </div>
@@ -33,11 +34,11 @@ export function PrDrawer() {
           <ReviewChip review={pr.review} merged={pr.merged} />
           {pr.url ? (
             <a className="btn px-1.5 text-[11px]" href={pr.url} target="_blank" rel="noreferrer">
-              Open on GitHub ↗
+              {t("drawer.pr.openGithubExternal")}
             </a>
           ) : (
-            <button className="btn px-1.5 text-[11px]" disabled title="Demo data has no GitHub link">
-              Open on GitHub
+            <button className="btn px-1.5 text-[11px]" disabled title={t("drawer.pr.demoNoLink")}>
+              {t("drawer.pr.openGithub")}
             </button>
           )}
         </div>
@@ -48,20 +49,20 @@ export function PrDrawer() {
   return (
     <>
       <DrawerHeader>
-        <b className="text-[18px]">Pull requests</b>
+        <b className="text-[18px]">{t("drawer.pr.title")}</b>
         <span className="truncate text-[14px] text-muted">
-          Review: {wf.review.enabled ? reviewToolLabel[wf.review.tool] : "off"} · Merge: {wf.merge.by === "lead" ? "the lead" : "you"}
+          {t("drawer.pr.summary", { review: wf.review.enabled ? reviewToolLabel[wf.review.tool] : t("drawer.pr.reviewOff"), by: wf.merge.by === "lead" ? t("drawer.pr.mergeLead") : t("drawer.pr.mergeYou") })}
         </span>
       </DrawerHeader>
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto p-3">
-        <SectionTitle>Open · {open.length}</SectionTitle>
-        {open.length === 0 && <p className="mb-4 text-[15px] text-muted">No open PRs.</p>}
+        <SectionTitle>{t("drawer.pr.open", { n: open.length })}</SectionTitle>
+        {open.length === 0 && <p className="mb-4 text-[15px] text-muted">{t("drawer.pr.noOpen")}</p>}
         <ul className="mb-5 flex flex-col gap-2">
           {open.map((pr) => (
             <Row key={pr.number} pr={pr} />
           ))}
         </ul>
-        <SectionTitle>Merged</SectionTitle>
+        <SectionTitle>{t("drawer.pr.merged")}</SectionTitle>
         <ul className="flex flex-col gap-2">
           {merged.map((pr) => (
             <Row key={pr.number} pr={pr} />

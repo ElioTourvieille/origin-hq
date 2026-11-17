@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../../i18n";
 import type { AgentConfig, AgentStatus } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 import { dismissPort, usePorts } from "../../store/ports";
@@ -39,17 +40,18 @@ export function PortBanner({ agent, status }: { agent: AgentConfig; status: Agen
       <span className="min-w-0 flex-1">
         {done ? (
           <>
-            <b>localhost:{port}</b> now reaches the sandbox. If a page already opened and failed, reload it.
+            <b>localhost:{port}</b> {t("drawer.ports.reachesNow")}
           </>
         ) : (
           <>
-            Something in the sandbox uses <b>localhost:{port}</b>. Your browser can't reach it until you forward the port.
+            {t("drawer.ports.usesBefore")} <b>localhost:{port}</b>
+            {t("drawer.ports.usesAfter")}
           </>
         )}
       </span>
       {done ? (
         <button className="btn px-2 text-[12px]" onClick={() => dismissPort(agent.id, port)}>
-          OK
+          {t("drawer.ports.ok")}
         </button>
       ) : (
         <>
@@ -61,10 +63,10 @@ export function PortBanner({ agent, status }: { agent: AgentConfig; status: Agen
               officeActions.forwardPort(agent.id, port);
             }}
           >
-            {busy === port ? "Forwarding…" : `Forward port ${port}`}
+            {busy === port ? t("drawer.ports.forwarding") : t("drawer.ports.forwardPort", { port })}
           </button>
           <button className="btn px-2 text-[12px]" onClick={() => dismissPort(agent.id, port)}>
-            Not now
+            {t("drawer.ports.notNow")}
           </button>
         </>
       )}
@@ -79,8 +81,8 @@ export function PortsRow({ agent, running }: { agent: AgentConfig; running: bool
   const seenShell = usePorts((s) => s.seen[`shell:${agent.id}`]) ?? NO_PORTS;
   const [busy, setBusy] = useBusy(forwarded.map((p) => p.sandbox).join());
   const [text, setText] = useState("");
-  if (agent.mode !== "sandbox") return <span className="text-muted">Sandbox mode only</span>;
-  if (!running) return <span className="text-muted">Start {agent.name} to forward ports</span>;
+  if (agent.mode !== "sandbox") return <span className="text-muted">{t("drawer.ports.sandboxOnly")}</span>;
+  if (!running) return <span className="text-muted">{t("drawer.ports.startFirst", { name: agent.name })}</span>;
   const suggested = [...new Set([...seenShell, ...seenAgent])].filter((p) => !forwarded.some((f) => f.sandbox === p)).slice(-4);
   const value = Number(text);
   const valid = Number.isInteger(value) && value >= 1 && value <= 65535;
@@ -95,7 +97,7 @@ export function PortsRow({ agent, running }: { agent: AgentConfig; running: bool
           <a className="font-term text-[17px] underline" href={`http://localhost:${p.host}`} target="_blank" rel="noopener noreferrer">
             localhost:{p.host}
           </a>
-          {p.host !== p.sandbox && <span className="text-muted">→ sandbox :{p.sandbox}</span>}
+          {p.host !== p.sandbox && <span className="text-muted">{t("drawer.ports.toSandbox", { port: p.sandbox })}</span>}
           <button
             className="btn ml-auto px-2 text-[12px]"
             disabled={busy === p.sandbox}
@@ -104,16 +106,16 @@ export function PortsRow({ agent, running }: { agent: AgentConfig; running: bool
               officeActions.unforwardPort(agent.id, p.sandbox);
             }}
           >
-            Stop
+            {t("drawer.ports.stop")}
           </button>
         </div>
       ))}
       {suggested.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-muted">Seen in output:</span>
+          <span className="text-muted">{t("drawer.ports.seen")}</span>
           {suggested.map((p) => (
-            <button key={p} className="btn px-2 text-[12px]" disabled={busy === p} onClick={() => forward(p)} title={`Forward port ${p} to localhost:${p} on this machine`}>
-              Forward {p}
+            <button key={p} className="btn px-2 text-[12px]" disabled={busy === p} onClick={() => forward(p)} title={t("drawer.ports.forwardHint", { port: p })}>
+              {t("drawer.ports.forwardN", { port: p })}
             </button>
           ))}
         </div>
@@ -131,15 +133,15 @@ export function PortsRow({ agent, running }: { agent: AgentConfig; running: bool
           className="w-[90px] border-2 border-ink bg-white px-1.5 py-0.5 font-term text-[16px]"
           inputMode="numeric"
           placeholder="3000"
-          aria-label="Port to forward"
+          aria-label={t("drawer.ports.portAria")}
           value={text}
           onChange={(e) => setText(e.target.value.replace(/\D/g, "").slice(0, 5))}
         />
         <button className="btn px-2 text-[12px]" disabled={!valid}>
-          Forward port
+          {t("drawer.ports.forwardPortShort")}
         </button>
       </form>
-      <span className="text-[12px] text-muted">Opens a port in the sandbox at the same port on this machine (localhost only).</span>
+      <span className="text-[12px] text-muted">{t("drawer.ports.note")}</span>
     </div>
   );
 }
