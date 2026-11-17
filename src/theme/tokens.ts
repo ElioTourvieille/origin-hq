@@ -1,4 +1,5 @@
 import type { AgentState, ReviewState } from "../data/types";
+import { t } from "../i18n";
 
 // PICO-8-flavoured "cozy management game" palette. Shared by the office and the HUD.
 export const colors = {
@@ -27,18 +28,18 @@ export interface StateStyle {
 }
 
 export const stateStyle: Record<AgentState, StateStyle> = {
-  working: { label: "Working", color: colors.blue, dim: "#1d6fb8" },
-  "needs-input": { label: "Needs input", color: colors.red, dim: "#7e0f33" },
-  "in-review": { label: "In review", color: colors.orange, dim: "#a86a00" },
-  "review-passed": { label: "Review passed", color: colors.green, dim: "#00873a" },
-  idle: { label: "Idle", color: colors.lav, dim: "#5a5170" },
+  working: { label: t("state.working"), color: colors.blue, dim: "#1d6fb8" },
+  "needs-input": { label: t("state.needs-input"), color: colors.red, dim: "#7e0f33" },
+  "in-review": { label: t("state.in-review"), color: colors.orange, dim: "#a86a00" },
+  "review-passed": { label: t("state.review-passed"), color: colors.green, dim: "#00873a" },
+  idle: { label: t("state.idle"), color: colors.lav, dim: "#5a5170" },
 };
 
 export const reviewStyle: Record<ReviewState, StateStyle> = {
-  pending: { label: "Queued", color: colors.lav, dim: "#5a5170" },
-  reviewing: { label: "Reviewing", color: colors.orange, dim: "#a86a00" },
-  "changes-requested": { label: "Changes", color: colors.red, dim: "#7e0f33" },
-  passed: { label: "Passed", color: colors.green, dim: "#00873a" },
+  pending: { label: t("review.pending"), color: colors.lav, dim: "#5a5170" },
+  reviewing: { label: t("review.reviewing"), color: colors.orange, dim: "#a86a00" },
+  "changes-requested": { label: t("review.changes-requested"), color: colors.red, dim: "#7e0f33" },
+  passed: { label: t("review.passed"), color: colors.green, dim: "#00873a" },
 };
 
 /** Robot body colours offered for new agents, in order. */
