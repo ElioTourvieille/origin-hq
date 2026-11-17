@@ -31,7 +31,7 @@
     "origin-hq": "bin/origin-hq.mjs"
   },
   "publishConfig": {
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "files": [
     "bin",
