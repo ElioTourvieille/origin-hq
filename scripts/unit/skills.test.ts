@@ -37,3 +37,29 @@ test("cleanSkillSpecs (utilisé par updateSkills et le chargement de config) éc
   assert.deepEqual(cleanSkillSpecs([{ source: "o/r", skills: ["--flag", "ok"] }]), [{ source: "o/r", skills: ["ok"] }]);
   assert.deepEqual(cleanSkillSpecs([null, 3, { source: 5 }, { source: "o/r" }]), []);
 });
+
+test("cleanSkillSpecs : cas limites de sources et de noms", () => {
+  const ok = (source: unknown, skills: unknown = ["a"]) => cleanSkillSpecs([{ source, skills }]);
+  assert.deepEqual(ok("-o/r"), []); // tiret en tête
+  assert.deepEqual(ok("o/.."), []); // dépôt « .. »
+  assert.deepEqual(ok("o/."), []); // dépôt « . »
+  assert.deepEqual(ok("o/r/extra"), []); // `/` en trop
+  assert.deepEqual(ok("o/..x"), [{ source: "o/..x", skills: ["a"] }]);
+  assert.deepEqual(ok(42), []);
+  assert.deepEqual(ok("o/r", [1, null, {}]), []); // noms non-chaînes
+  assert.deepEqual(ok("o/r", "a"), []); // skills non tableau
+  assert.deepEqual(cleanSkillSpecs({ source: "o/r", skills: ["a"] }), []); // liste non tableau
+  assert.deepEqual(ok("  o/r  ", ["  a  "]), [{ source: "o/r", skills: ["a"] }]); // trim
+  assert.deepEqual(ok("o/r", ["x".repeat(60)]).length, 1);
+  assert.deepEqual(ok("o/r", ["x".repeat(61)]), []); // nom de 61 caractères
+});
+
+test("cleanSkillSpecs : plafonds de 20 sources et de 50 noms par source", () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ source: `o/r${String(i).padStart(2, "0")}`, skills: ["a"] }));
+  const out = cleanSkillSpecs(many);
+  assert.equal(out.length, 20);
+  assert.equal(out[0].source, "o/r00");
+  const names = Array.from({ length: 80 }, (_, i) => `s${String(i).padStart(2, "0")}`);
+  assert.equal(cleanSkillSpecs([{ source: "o/r", skills: names }])[0].skills.length, 50);
+  assert.equal(cleanSkillSpecs([{ source: "o/r", skills: names.slice(0, 40) }, { source: "o/r", skills: names.slice(40) }])[0].skills.length, 50);
+});
