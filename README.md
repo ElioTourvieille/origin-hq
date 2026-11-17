@@ -1,3 +1,5 @@
+<img src="public/logo-icon.png" alt="Origin HQ" width="72" />
+
 # Origin HQ
 
 **Run a team of AI coding agents on your repo, and watch them work in a pixel-art office.**
