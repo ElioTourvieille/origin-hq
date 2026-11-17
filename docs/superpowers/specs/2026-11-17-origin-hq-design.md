@@ -1,6 +1,6 @@
 # Origin HQ — design de l'adaptation du fork JSM HQ
 
-Date : 2026-11-17 · Statut : en attente de validation
+Date : 2026-11-17 · Statut : validée (décisions skills, logo et distribution intégrées)
 
 ## Objectif
 
@@ -25,7 +25,11 @@ changement de design ou de polices (reporté, voir « Plus tard »).
   `src/data/**`, `src/store/ui.ts`, `src/office/OfficeCanvas.tsx`, `src/theme/fonts.ts`.
 - Attention aux identifiants techniques liés au nom (dossier home du projet dans `server/paths.ts`,
   session tmux, nom des sandboxes) : le renommage doit rester cohérent partout.
-- Logo : à fournir par Origin Studio ; en attendant, un placeholder texte.
+- Logo : fourni (`Logo_minimaliste_Origin_HQ.png`, icône maison bleue + « Origin HQ »). Le mot « Origin » y est
+  blanc sur fond blanc : le fichier est prévu pour fond sombre et le fond n'est pas transparent.
+  Décision : on utilise **l'icône seule** (recadrée) pour le favicon, la barre du haut et le README, et on
+  affiche le nom « Origin HQ » en texte avec la police actuelle. Une version SVG ou PNG transparente du logo
+  complet pourra remplacer ce montage plus tard.
 
 ## 2. Français
 
@@ -50,7 +54,10 @@ Changements :
 
 - Les skills par défaut passent de `JavaScript-Mastery-Pro/jsm-skills-workflow` à un **jeu Origin** :
   `origin-studio-workflow`, `nestjs-feature-module`, revue PR, revue sécurité, analytics.
-  Source : un dépôt GitHub Origin Studio contenant les `SKILL.md` (à créer ou à désigner).
+  Source : un dépôt GitHub privé de l'organisation, **`origin-studio/origin-hq-skills`**, avec un dossier par skill
+  (`skills/<nom>/SKILL.md`), c'est-à-dire la structure attendue par `npx skills add`. Le dépôt est alimenté à partir
+  des skills et agents du plugin `origin-studio-method` déjà utilisé par l'équipe (une seule source de vérité,
+  versionnée par tags). L'accès repose sur l'authentification `gh` déjà exigée par l'outil.
 - **Rien n'est figé** : l'utilisateur peut toujours ajouter, retirer ou remplacer des skills (n'importe quelle
   source GitHub) et des serveurs MCP via les paramètres. Les skills Origin sont un *préréglage*, pas une liste fermée.
 - `skills-lock.json` est régénéré avec les nouvelles sources.
@@ -77,8 +84,19 @@ Changements :
 - Restyle du design aux couleurs Origin Studio et nouveaux sprites.
 - Éventuel passage de l'UI à Next.js si l'outil devient un service.
 
+## 6. Distribution interne
+
+- Décision : **GitHub Packages** (registre npm privé de l'organisation), paquet `@origin-studio/origin-hq`.
+  Le scope correspond déjà au nom du paquet, les versions sont figées (pas de dérive entre machines)
+  et l'accès suit les droits GitHub de l'équipe, sans service supplémentaire.
+- Publication par un workflow GitHub Actions déclenché sur tag `v*` (adaptation de `.github/workflows`).
+- Installation côté équipe : `.npmrc` avec `@origin-studio:registry=https://npm.pkg.github.com`, puis
+  `npx @origin-studio/origin-hq@latest` depuis un dépôt Git, comme l'outil d'origine.
+- Repli si GitHub Packages pose problème : installation directe depuis Git
+  (`npm i -g github:origin-studio/origin-hq#vX.Y.Z`), qui exige que le build soit lancé à l'installation.
+
 ## Questions ouvertes
 
-- Où héberger les skills Origin (dépôt GitHub à créer ou existant ?).
-- Logo et identité d'Origin HQ.
-- Distribution interne : npm privé ou installation depuis Git.
+- Le nom exact de l'organisation GitHub (`origin-studio` est supposé) et la création des deux dépôts
+  (`origin-hq`, `origin-hq-skills`) : à confirmer avant la première publication.
+- Version transparente du logo complet (voir section 1).
