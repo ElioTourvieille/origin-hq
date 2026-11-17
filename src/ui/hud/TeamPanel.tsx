@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { CLI_LABEL } from "../../data/types";
 import { selectTeam, useOffice, type AgentView } from "../../store/office";
 import { ui, useUi } from "../../store/ui";
@@ -6,7 +7,7 @@ import { ago, Portrait, StateChip, useNow } from "../kit";
 
 function AgentCard({ a, focused, n, now }: { a: AgentView; focused: boolean; n: number; now: number }) {
   const snap = useOffice((s) => s.snap);
-  const task = a.status.currentTaskId ? snap?.tasks.find((t) => t.id === a.status.currentTaskId) : null;
+  const task = a.status.currentTaskId ? snap?.tasks.find((x) => x.id === a.status.currentTaskId) : null;
   const st = stateStyle[a.status.state];
   const needs = a.status.state === "needs-input";
   const blocked = useOffice((s) => s.snap?.sbx.agents[a.config.id]?.approvals?.length ?? 0);
@@ -32,15 +33,15 @@ function AgentCard({ a, focused, n, now }: { a: AgentView; focused: boolean; n: 
       <div className="flex items-center gap-2">
         <StateChip state={a.status.state} />
         <span className="font-term text-[16px] text-muted">{ago(a.status.stateSince, now)}</span>
-        {a.config.mode === "local" && <span className="chip text-[11px]">local</span>}
+        {a.config.mode === "local" && <span className="chip text-[11px]">{t("team.local")}</span>}
         {items > 0 && (
-          <span className="chip text-[11px]" style={{ background: "#ffec27" }} title="Action items from this agent. Open Action items in the top bar.">
-            {items} for you
+          <span className="chip text-[11px]" style={{ background: "#ffec27" }} title={t("team.itemsHint")}>
+            {t("team.itemsForYou", { n: items })}
           </span>
         )}
         {blocked > 0 && (
-          <span className="chip text-[11px]" style={{ background: "#fff1d6" }} title="Requests the sandbox blocked. Open the agent to allow or dismiss them.">
-            {blocked} blocked
+          <span className="chip text-[11px]" style={{ background: "#fff1d6" }} title={t("team.blockedHint")}>
+            {t(blocked === 1 ? "team.blocked.one" : "team.blocked.other", { n: blocked })}
           </span>
         )}
       </div>
@@ -53,7 +54,7 @@ function AgentCard({ a, focused, n, now }: { a: AgentView; focused: boolean; n: 
             {task.title}
           </>
         ) : (
-          a.status.note ?? "No task"
+          a.status.note ?? t("team.noTask")
         )}
       </div>
     </button>
@@ -68,14 +69,14 @@ export function TeamPanel() {
   const needs = team.filter((a) => a.status.state === "needs-input").length;
 
   return (
-    <section aria-label="Team" className="fixed bottom-[250px] left-4 top-[74px] z-10 flex w-[280px] flex-col gap-2">
+    <section aria-label={t("team.title")} className="fixed bottom-[250px] left-4 top-[74px] z-10 flex w-[280px] flex-col gap-2">
       <div className="flex items-center justify-between px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-cream [text-shadow:0_2px_0_#241a2e]">
         <span>
-          Team · {team.length}
-          {needs > 0 && <span className="ml-2 text-yellow">{needs} need you</span>}
+          {t("team.title")} · {team.length}
+          {needs > 0 && <span className="ml-2 text-yellow">{t(needs === 1 ? "team.needYou.one" : "team.needYou.other", { n: needs })}</span>}
         </span>
         <button className="btn px-2 text-[12px] normal-case tracking-normal text-ink [text-shadow:none]" onClick={() => ui.openSettings("team")}>
-          + Agent
+          {t("team.addAgent")}
         </button>
       </div>
       <div className="scroll-thin flex min-h-0 flex-col gap-2.5 overflow-y-auto pb-2 pl-4 -ml-4 pr-1">

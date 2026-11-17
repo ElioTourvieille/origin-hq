@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../i18n";
 import { LEAD_NAME, nextAgentName, WORKER_NAMES } from "../../data/names";
 import { EMPTY_STACK, frameworks, STACK_CATEGORIES, toolsIn, type StackConfig } from "../../data/stack";
 import type { AgentCli, ReviewTool } from "../../data/types";
@@ -41,37 +42,38 @@ export function WelcomeModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(36,26,46,0.55)] p-4" role="dialog" aria-modal="true" aria-label="Welcome to Origin HQ">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(36,26,46,0.55)] p-4" role="dialog" aria-modal="true" aria-label={t("welcome.title")}>
       <div className="panel flex max-h-[calc(100dvh-2rem)] w-[min(720px,100%)] flex-col">
         <div className="border-b-[3px] border-ink px-4 py-2">
-          <h2 className="m-0 text-[22px] font-bold">Welcome to Origin HQ</h2>
+          <h2 className="m-0 text-[22px] font-bold">{t("welcome.title")}</h2>
           <p className="m-0 text-[14px] text-muted">
-            Set up the team for <b className="text-ink">{snap.config.project.repo || snap.config.project.name}</b>. You can change all of this later in Settings.
+            {t("welcome.intro.before")} <b className="text-ink">{snap.config.project.repo || snap.config.project.name}</b>
+            {t("welcome.intro.after")}
           </p>
         </div>
 
         <div className="scroll-thin flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-3">
-          <Field label="Project name">
+          <Field label={t("welcome.projectName")}>
             <input className="field w-full" value={projectName} maxLength={80} onChange={(e) => setProjectName(e.target.value)} />
           </Field>
 
           <section>
-            <h3 className="mb-1 text-[16px] font-bold">Lead</h3>
-            <p className="mb-2 text-[13px] text-muted">Plans the work, creates tasks and assigns them to workers.</p>
+            <h3 className="mb-1 text-[16px] font-bold">{t("welcome.lead")}</h3>
+            <p className="mb-2 text-[13px] text-muted">{t("welcome.leadHint")}</p>
             <div className="grid grid-cols-[40px_1fr_150px] items-end gap-2">
               <Portrait color={agentPalette[0]} lead />
-              <Field label="Name">
+              <Field label={t("welcome.name")}>
                 <input className="field w-full" value={lead.name} maxLength={40} onChange={(e) => setLead({ ...lead, name: e.target.value })} />
               </Field>
-              <Field label="Agent">
+              <Field label={t("welcome.agent")}>
                 <CliSelect value={lead.cli} onChange={(cli) => setLead({ ...lead, cli })} />
               </Field>
             </div>
           </section>
 
           <section>
-            <h3 className="mb-1 text-[16px] font-bold">Workers · {workers.length}</h3>
-            <p className="mb-2 text-[13px] text-muted">Each worker gets its own desk, copy of the repo and sandbox.</p>
+            <h3 className="mb-1 text-[16px] font-bold">{t("welcome.workers")} · {workers.length}</h3>
+            <p className="mb-2 text-[13px] text-muted">{t("welcome.workersHint")}</p>
             <datalist id="welcome-roles">
               {ROLE_SUGGESTIONS.map((r) => (
                 <option key={r} value={r} />
@@ -81,19 +83,19 @@ export function WelcomeModal() {
               {workers.map((w, i) => (
                 <div key={i} className="grid grid-cols-[40px_1fr_1fr_150px_auto] items-end gap-2">
                   <Portrait color={agentPalette[(i + 1) % agentPalette.length]} lead={false} />
-                  <Field label="Name">
+                  <Field label={t("welcome.name")}>
                     <input className="field w-full" value={w.name} maxLength={40} onChange={(e) => setWorker(i, { name: e.target.value })} />
                   </Field>
-                  <Field label="Role">
+                  <Field label={t("welcome.role")}>
                     <input className="field w-full" list="welcome-roles" value={w.role} maxLength={40} onChange={(e) => setWorker(i, { role: e.target.value })} />
                   </Field>
-                  <Field label="Agent">
+                  <Field label={t("welcome.agent")}>
                     <CliSelect value={w.cli} onChange={(cli) => setWorker(i, { cli })} />
                   </Field>
                   <button
                     className="btn px-2 text-[13px]"
                     disabled={workers.length === 1}
-                    aria-label={`Remove ${w.name || "worker"}`}
+                    aria-label={t("welcome.removeWorker", { name: w.name || t("welcome.worker") })}
                     onClick={() => setWorkers((ws) => ws.filter((_, j) => j !== i))}
                   >
                     ✕
@@ -102,23 +104,23 @@ export function WelcomeModal() {
               ))}
             </div>
             <button className="btn mt-2 text-[13px]" disabled={workers.length >= MAX_WORKERS} onClick={addWorker}>
-              + Add worker
+              {t("welcome.addWorker")}
             </button>
           </section>
 
           <WelcomeStack stack={stack} setStack={setStack} />
 
           <section>
-            <h3 className="mb-1 text-[16px] font-bold">Code review</h3>
+            <h3 className="mb-1 text-[16px] font-bold">{t("welcome.review")}</h3>
             <div className="flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-2 text-[14px]">
                 <input type="checkbox" checked={reviewEnabled} onChange={(e) => setReviewEnabled(e.target.checked)} />
-                Review PRs before merge
+                {t("welcome.reviewPrs")}
               </label>
-              <select className="field w-[220px]" value={reviewTool} disabled={!reviewEnabled} onChange={(e) => setReviewTool(e.target.value as ReviewTool)} aria-label="Review tool">
-                {(Object.keys(reviewToolLabel) as ReviewTool[]).map((t) => (
-                  <option key={t} value={t}>
-                    {reviewToolLabel[t]}
+              <select className="field w-[220px]" value={reviewTool} disabled={!reviewEnabled} onChange={(e) => setReviewTool(e.target.value as ReviewTool)} aria-label={t("welcome.reviewTool")}>
+                {(Object.keys(reviewToolLabel) as ReviewTool[]).map((tool) => (
+                  <option key={tool} value={tool}>
+                    {reviewToolLabel[tool]}
                   </option>
                 ))}
               </select>
@@ -127,9 +129,9 @@ export function WelcomeModal() {
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t-[3px] border-ink px-4 py-2">
-          <span className="text-[12px] text-muted">Saved to .originhq/config.json in your repo. Agents don't start until you press Start.</span>
+          <span className="text-[12px] text-muted">{t("welcome.footer")}</span>
           <button className="btn" disabled={!valid || sending} onClick={submit}>
-            {sending ? "Creating…" : "Create team"}
+            {sending ? t("welcome.creating") : t("welcome.create")}
           </button>
         </div>
       </div>
@@ -144,10 +146,10 @@ function WelcomeStack({ stack, setStack }: { stack: StackConfig; setStack: (s: S
   return (
     <section>
       <div className="flex items-center gap-3">
-        <h3 className="m-0 text-[16px] font-bold">Stack</h3>
-        <span className="text-[13px] text-muted">Optional. Agents get the tools' skills and docs access.</span>
+        <h3 className="m-0 text-[16px] font-bold">{t("welcome.stack")}</h3>
+        <span className="text-[13px] text-muted">{t("welcome.stackHint")}</span>
         <button className="btn ml-auto px-2 text-[12px]" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Hide" : "Choose"}
+          {open ? t("welcome.hide") : t("welcome.choose")}
         </button>
       </div>
       {open && (
@@ -178,17 +180,17 @@ function WelcomeStack({ stack, setStack }: { stack: StackConfig; setStack: (s: S
                     setStack({ ...stack, tools });
                   }}
                 >
-                  <option value="">None</option>
-                  {toolsIn(c.id).map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
+                  <option value="">{t("welcome.none")}</option>
+                  {toolsIn(c.id).map((tool) => (
+                    <option key={tool.id} value={tool.id}>
+                      {tool.name}
                     </option>
                   ))}
                 </select>
               </label>
             ))}
           </div>
-          <span className="text-[12px] text-muted">"Other" tools, where each framework lives, and network access are in Settings → Stack.</span>
+          <span className="text-[12px] text-muted">{t("welcome.stackFooter")}</span>
         </div>
       )}
     </section>

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { ActivityEvent, ActivityType } from "../../data/types";
+import { t } from "../../i18n";
 import { useOffice } from "../../store/office";
 import { ago, useNow } from "../kit";
 
@@ -29,10 +30,10 @@ export function ActivityFeed() {
   const items = activity.slice(0, 7);
 
   return (
-    <section aria-label="Activity" className="panel-dark fixed bottom-4 left-4 z-10 h-[220px] w-[280px] overflow-hidden px-2.5 pb-1.5 pt-2">
+    <section aria-label={t("activity.title")} className="panel-dark fixed bottom-4 left-4 z-10 h-[220px] w-[280px] overflow-hidden px-2.5 pb-1.5 pt-2">
       <div className="mb-1 flex items-center gap-2 text-[13px] uppercase tracking-[0.14em] text-[#b9c3e6]">
         <i className="led" />
-        Activity
+        {t("activity.title")}
       </div>
       <ul className="m-0 list-none p-0 font-term text-[17px] leading-none" aria-live="polite">
         <AnimatePresence initial={false}>

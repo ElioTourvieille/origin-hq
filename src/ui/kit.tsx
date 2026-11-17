@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AgentState, ReviewState } from "../data/types";
 import { robotCanvases } from "../office/draw/robots";
+import { t } from "../i18n";
 import { reviewStyle, stateStyle } from "../theme/tokens";
 
 export function StateChip({ state, blink = true }: { state: AgentState; blink?: boolean }) {
@@ -15,7 +16,7 @@ export function StateChip({ state, blink = true }: { state: AgentState; blink?: 
 }
 
 export function ReviewChip({ review, merged }: { review: ReviewState; merged?: boolean }) {
-  const st = merged ? { label: "Merged", color: "#00873a" } : reviewStyle[review];
+  const st = merged ? { label: t("kit.merged"), color: "#00873a" } : reviewStyle[review];
   return (
     <span className="chip chip-dot" style={{ ["--c" as string]: st.color, color: merged ? "#fff" : undefined }}>
       {st.label}

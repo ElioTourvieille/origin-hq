@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../i18n";
 import type { SetupCheck, SetupStatus } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 import { ui } from "../../store/ui";
@@ -12,10 +13,10 @@ const ICON: Record<SetupStatus, [string, string]> = {
 };
 
 const NEEDED: Record<SetupCheck["neededFor"], string> = {
-  sandbox: "for sandboxes",
-  local: "for Local mode",
-  all: "required",
-  github: "for PRs & reviews",
+  sandbox: t("setup.needed.sandbox"),
+  local: t("setup.needed.local"),
+  all: t("setup.needed.all"),
+  github: t("setup.needed.github"),
 };
 
 function CheckRow({ c, running, onRun }: { c: SetupCheck; running: boolean; onRun: () => void }) {
@@ -46,18 +47,18 @@ function CheckRow({ c, running, onRun }: { c: SetupCheck; running: boolean; onRu
                       window.setTimeout(() => setCopied(false), 1200);
                     }}
                   >
-                    {copied ? "Copied" : "Copy"}
+                    {copied ? t("setup.copied") : t("setup.copy")}
                   </button>
                   {c.fix.runnable && (
                     <button className="btn px-2 text-[12px]" disabled={running} onClick={onRun}>
-                      {running ? "Running…" : "Run in terminal"}
+                      {running ? t("setup.running") : t("setup.runInTerminal")}
                     </button>
                   )}
                 </>
               )}
               {c.fix.docs && (
                 <a className="text-[13px] font-semibold underline" href={c.fix.docs} target="_blank" rel="noreferrer">
-                  Docs ↗
+                  {t("setup.docs")}
                 </a>
               )}
             </div>
@@ -75,21 +76,21 @@ export function SetupChecklist() {
   if (!setup) return null;
 
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center bg-[rgba(36,26,46,0.55)] p-4" role="dialog" aria-modal="true" aria-label="Setup checklist">
+    <div className="fixed inset-0 z-40 grid place-items-center bg-[rgba(36,26,46,0.55)] p-4" role="dialog" aria-modal="true" aria-label={t("setup.title")}>
       <div className="panel flex max-h-[calc(100dvh-2rem)] w-[min(760px,100%)] flex-col">
         <div className="flex items-center gap-3 border-b-[3px] border-ink px-4 py-2">
-          <h2 className="m-0 flex-1 text-[22px] font-bold">Get Origin HQ ready</h2>
+          <h2 className="m-0 flex-1 text-[22px] font-bold">{t("setup.heading")}</h2>
           <button className="btn text-[14px]" onClick={() => officeActions.recheckSetup()}>
-            Check again
+            {t("setup.recheck")}
           </button>
         </div>
         <div className="scroll-thin min-h-0 overflow-y-auto px-4 py-2">
           <div className="mb-2 flex flex-wrap gap-2 text-[14px]">
             <span className="chip chip-dot" style={{ ["--c" as string]: setup.sandboxReady ? "#00e436" : "#ff004d" }}>
-              Sandboxes {setup.sandboxReady ? "ready" : "not ready"}
+              {t("setup.sandboxes")} {setup.sandboxReady ? t("setup.ready") : t("setup.notReady")}
             </span>
             <span className="chip chip-dot" style={{ ["--c" as string]: setup.localReady ? "#00e436" : "#83769c" }}>
-              Local mode {setup.localReady ? "ready" : "not ready"}
+              {t("setup.localMode")} {setup.localReady ? t("setup.ready") : t("setup.notReady")}
             </span>
           </div>
           <ul>
@@ -108,9 +109,9 @@ export function SetupChecklist() {
           {runningId && (
             <div className="mb-2 mt-1 border-[3px] border-ink">
               <div className="flex items-center justify-between bg-navy px-2 py-1 text-[13px] text-cream">
-                <span>Running · type here if it asks for input</span>
+                <span>{t("setup.runningHint")}</span>
                 <button className="text-[12px] underline" onClick={() => setRunningId(null)}>
-                  Hide
+                  {t("setup.hide")}
                 </button>
               </div>
               <div className="h-[220px]">
@@ -120,14 +121,14 @@ export function SetupChecklist() {
           )}
           {!setup.sandboxReady && setup.localReady && (
             <p className="mb-2 border-[3px] border-orange bg-[#fff1d6] px-3 py-2 text-[14px]">
-              Sandboxes aren't available here, but Local mode is. Set agents to <b>Local</b> in Settings → Team. They run plain Claude Code in their own folder, with permission prompts on.
+              {t("setup.noSandbox.before")} <b>{t("setup.noSandbox.mode")}</b> {t("setup.noSandbox.after")}
             </p>
           )}
         </div>
         <div className="flex items-center justify-between gap-3 border-t-[3px] border-ink px-4 py-2">
-          <span className="text-[12px] text-muted">HQ never runs sudo or install scripts for you. "Run in terminal" shows exactly what runs.</span>
+          <span className="text-[12px] text-muted">{t("setup.footer")}</span>
           <button className="btn" onClick={() => ui.closeSetup()}>
-            Continue to the office
+            {t("setup.continue")}
           </button>
         </div>
       </div>
