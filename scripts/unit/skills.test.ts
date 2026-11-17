@@ -30,3 +30,10 @@ test("projectSkills ajoute les skills du projet à ceux de la stack", () => {
   assert.ok(out.some((s) => s.source === "vercel/next.js"));
   assert.deepEqual(projectSkills({}), []);
 });
+
+test("cleanSkillSpecs (utilisé par updateSkills et le chargement de config) écarte les entrées malveillantes", () => {
+  assert.deepEqual(cleanSkillSpecs([{ source: "owner/repo; rm -rf /", skills: ["a"] }]), []);
+  assert.deepEqual(cleanSkillSpecs([{ source: "-x/y", skills: ["a"] }]), []);
+  assert.deepEqual(cleanSkillSpecs([{ source: "o/r", skills: ["--flag", "ok"] }]), [{ source: "o/r", skills: ["ok"] }]);
+  assert.deepEqual(cleanSkillSpecs([null, 3, { source: 5 }, { source: "o/r" }]), []);
+});

@@ -4,6 +4,7 @@ import { ui, useUi, type SettingsTab } from "../../store/ui";
 import { BoardsSettings } from "./BoardsSettings";
 import { ProjectSettings } from "./ProjectSettings";
 import { SandboxSettingsTab } from "./SandboxSettings";
+import { SkillsSettings } from "./SkillsSettings";
 import { StackSettings } from "./StackSettings";
 import { McpSettings } from "./McpSettings";
 import { TeamSettings } from "./TeamSettings";
@@ -13,6 +14,7 @@ const TABS: { id: SettingsTab; label: string; hint: string }[] = [
   { id: "team", label: t("settings.tab.team"), hint: t("settings.tab.teamHint") },
   { id: "workflow", label: t("settings.tab.workflow"), hint: t("settings.tab.workflowHint") },
   { id: "stack", label: t("settings.tab.stack"), hint: t("settings.tab.stackHint") },
+  { id: "skills", label: t("settings.tab.skills"), hint: t("settings.tab.skillsHint") },
   { id: "mcp", label: t("settings.tab.mcp"), hint: t("settings.tab.mcpHint") },
   { id: "sandbox", label: t("settings.tab.sandbox"), hint: t("settings.tab.sandboxHint") },
   { id: "boards", label: t("settings.tab.boards"), hint: t("settings.tab.boardsHint") },
@@ -63,6 +65,7 @@ export function SettingsModal() {
             {settings.tab === "team" && <TeamSettings />}
             {settings.tab === "workflow" && <WorkflowSettings />}
             {settings.tab === "stack" && <StackSettings />}
+            {settings.tab === "skills" && <SkillsSettings />}
             {settings.tab === "mcp" && <McpSettings />}
             {settings.tab === "sandbox" && <SandboxSettingsTab initialAgentId={settings.agentId} />}
             {settings.tab === "boards" && <BoardsSettings />}

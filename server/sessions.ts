@@ -5,7 +5,7 @@
 import { spawn as spawnPty, type IPty } from "@lydell/node-pty";
 import { existsSync, rmSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { stackSkills } from "../src/data/stack";
+import { projectSkills } from "../src/data/skills";
 import { hasHqSkills, prepareSkills } from "./skills";
 import { resolve, sep } from "node:path";
 import { HOST_TERMINAL, type AgentCli, type SetupCheckId, type WorkspaceInfo } from "../src/data/types";
@@ -107,7 +107,7 @@ export class Sessions {
       // App variables reach the agent in sandbox mode and in Local mode with tmux (not Local on Windows).
       const hasEnvFile = !!this.envFileFor(id) && (agent.mode === "sandbox" || this.backend.persistent);
       await adapter.writeFiles(dir, agent, hub.snap.config, this.agentToken, { hasEnvFile });
-      const specs = stackSkills(hub.snap.config.stack);
+      const specs = projectSkills(hub.snap.config);
       if (specs.length || hasHqSkills(hub.slug, dir)) {
         hub.setSession(id, { detail: "Installing agent skills…" });
         const skills = await prepareSkills(hub.slug, dir, specs);

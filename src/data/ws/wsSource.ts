@@ -95,6 +95,7 @@ export function createWsSource(token: string): OfficeDataSource {
     forwardPort: (agentId, port) => send("forwardPort", agentId, port),
     unforwardPort: (agentId, port) => send("unforwardPort", agentId, port),
     updateStack: (stack) => send("updateStack", stack),
+    updateSkills: (specs) => send("updateSkills", specs),
     resolveActionItem: (id, decision, note) => send("resolveActionItem", id, decision, note),
     refreshMcp: () => send("refreshMcp"),
     addMcp: (input) => send("addMcp", input),

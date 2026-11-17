@@ -7,6 +7,7 @@ import type { AgentConfig, Board, HqConfig, SandboxSettings, Task } from "../src
 import { LEAD_NAME, WORKER_NAMES } from "../src/data/names";
 import { slugify } from "./paths";
 import type { RepoInfo } from "./repo";
+import { ORIGIN_SKILLS, cleanSkillSpecs } from "../src/data/skills";
 
 export interface PlanFile {
   boards: Board[];
@@ -63,6 +64,7 @@ function defaultConfig(repo: RepoInfo, port: number): HqConfig {
       merge: { by: "human" },
       deploy: { enabled: repo.hasInsta, tool: "instacloud", command: "", perAgentEnvironments: repo.hasInsta },
     },
+    skills: [ORIGIN_SKILLS],
   };
 }
 
@@ -87,6 +89,8 @@ export function loadConfig(repo: RepoInfo, port: number): { config: HqConfig; is
     // Slugified again in case the file was edited by hand: it ends up in paths and sandbox names.
     found.project.id = slugify(found.project.id ?? found.project.name);
     found.project.path = repo.root;
+    // Hand-edited config: only validated specs may ever reach `npx skills add`.
+    if (found.skills !== undefined) found.skills = cleanSkillSpecs(found.skills);
     return { config: found, isNew: false };
   }
   return { config: defaultConfig(repo, port), isNew: true };

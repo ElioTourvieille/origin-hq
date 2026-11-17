@@ -1,4 +1,4 @@
-import type { StackConfig } from "./stack";
+import type { SkillSpec, StackConfig } from "./stack";
 import type {
   AccessDecision,
   AccessRequest,
@@ -133,6 +133,8 @@ export interface OfficeDataSource {
 
   /** The project's stack (null clears it). */
   updateStack(stack: StackConfig | null): void;
+  /** Skills d'agents du projet, en plus de ceux de la stack. */
+  updateSkills(specs: SkillSpec[]): void;
   /** Answers an agent's request_access: allow for that agent, for every agent, or deny. */
   resolveAccess(requestId: string, decision: AccessDecision): void;
 

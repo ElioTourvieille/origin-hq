@@ -2,9 +2,10 @@
 
 import { SERVICE_KEYS, type AgentCli, type AgentConfig, type AgentPatch, type ReviewTool, type WelcomeInput, type NewMcpServer, type Board, type NewAgentInput, type ProjectConfig, type RemoveAgentOptions, type SandboxSettings, type SetupCheckId, type WorkflowPatch } from "../src/data/types";
 import { LEAD_NAME, OFFICE_NAME_MAX } from "../src/data/names";
-import { STACK_CATEGORIES, stackSkills, stackTool, type StackChoice, type StackConfig } from "../src/data/stack";
+import { STACK_CATEGORIES, stackTool, type StackChoice, type StackConfig } from "../src/data/stack";
 import { resolveAccess } from "./access";
 import { ensureSkillCache } from "./skills";
+import { cleanSkillSpecs, projectSkills } from "../src/data/skills";
 import { run } from "./lib/exec";
 import { agentPalette } from "../src/theme/tokens";
 import { Hub } from "./hub";
@@ -232,7 +233,16 @@ export function makeCommands(hub: Hub, sessions: Sessions, planner: Planner, inb
       cfg.stack = stack;
       hub.configChanged();
       // Fetch the skills now so the next Start doesn't wait for them.
-      const specs = stackSkills(cfg.stack);
+      const specs = projectSkills(cfg);
+      if (specs.length) void ensureSkillCache(hub.slug, specs).catch((e) => hub.activity("config", null, `Couldn't fetch agent skills: ${String(e instanceof Error ? e.message : e).slice(0, 160)}`));
+    },
+
+    /** Enregistre les skills du projet (nettoyés) et les prépare tout de suite ; les agents les reçoivent à leur prochain démarrage. */
+    updateSkills: (raw) => {
+      const cfg = hub.snap.config;
+      cfg.skills = cleanSkillSpecs(raw);
+      hub.configChanged();
+      const specs = projectSkills(cfg);
       if (specs.length) void ensureSkillCache(hub.slug, specs).catch((e) => hub.activity("config", null, `Couldn't fetch agent skills: ${String(e instanceof Error ? e.message : e).slice(0, 160)}`));
     },
 
@@ -267,7 +277,7 @@ export function makeCommands(hub: Hub, sessions: Sessions, planner: Planner, inb
       const stack = cleanStack(input.stack);
       if (stack) {
         cfg.stack = stack;
-        const specs = stackSkills(stack);
+        const specs = projectSkills({ stack, skills: hub.snap.config.skills });
         if (specs.length) void ensureSkillCache(hub.slug, specs).catch(() => {}); // retried on Start
       }
       hub.snap.agents = cfg.team.map((a) => Hub.freshStatus(a.id));

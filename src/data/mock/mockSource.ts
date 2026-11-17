@@ -477,6 +477,11 @@ export function createMockSource(): OfficeDataSource {
       world.configChanged();
     },
 
+    updateSkills(specs) {
+      world.snap.config.skills = structuredClone(specs);
+      world.configChanged();
+    },
+
     resolveAccess(requestId, decision) {
       const req = world.snap.accessRequests?.find((r) => r.id === requestId);
       if (!req || req.status !== "pending") return;

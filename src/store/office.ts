@@ -5,7 +5,7 @@ import { create } from "zustand";
 import { createMockSource } from "../data/mock/mockSource";
 import type { ConnectionStatus, DataPreset, OfficeDataSource, OfficeEvent, SimSpeed } from "../data/source";
 import { createWsSource } from "../data/ws/wsSource";
-import type { StackConfig } from "../data/stack";
+import type { SkillSpec, StackConfig } from "../data/stack";
 import type { AccessDecision, NewMcpServer, AgentConfig, AgentStatus, OfficeSnapshot, RemoveAgentOptions, SetupCheckId, WelcomeInput, WorkspaceInfo } from "../data/types";
 import { t } from "../i18n";
 import { appendTerminal, clearTerminals } from "./terminal";
@@ -192,6 +192,7 @@ export const officeActions = {
   updateBoard: source.updateBoard.bind(source),
   completeWelcome: (input: WelcomeInput) => source.completeWelcome(input),
   updateStack: (stack: StackConfig | null) => source.updateStack(stack),
+  updateSkills: (specs: SkillSpec[]) => source.updateSkills(specs),
   resolveActionItem: (id: string, decision: "done" | "dismissed", note?: string) => source.resolveActionItem(id, decision, note),
   refreshMcp: () => source.refreshMcp(),
   addMcp: (input: NewMcpServer) => source.addMcp(input),
