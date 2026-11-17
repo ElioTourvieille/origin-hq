@@ -1,96 +1,96 @@
-# Getting started with Origin HQ
+# Prendre en main Origin HQ
 
-This guide takes you from a fresh machine to a team of AI agents working on your repo. It takes about 15 minutes, most of it installing tools. You only do it once.
+Ce guide t'emmène d'une machine vierge à une équipe d'agents IA qui travaille sur ton dépôt. Compte environ 15 minutes, surtout pour installer les outils. Tu ne le fais qu'une fois.
 
-**You'll need:**
+**Il te faut :**
 
-- A Mac (Apple silicon, macOS 14+), Linux (Ubuntu 24.04+), or a Windows 11 PC.
-- A [Docker](https://app.docker.com/signup) account (free) for Docker Sandboxes.
-- A [GitHub](https://github.com/signup) account and a repo for your project.
-- A Claude (Pro, Max or API) or ChatGPT account for the agents themselves.
+- Un Mac (Apple silicon, macOS 14+), un Linux (Ubuntu 24.04+) ou un PC Windows 11.
+- Un compte [Docker](https://app.docker.com/signup) (gratuit) pour Docker Sandboxes.
+- Un compte [GitHub](https://github.com/signup) avec accès à l'organisation origin-studio, et un dépôt pour ton projet.
+- Un compte Claude (Pro, Max ou API) ou ChatGPT pour les agents eux-mêmes.
 
-HQ checks everything below when it starts and shows a **setup checklist** with the exact command for anything missing, so you can also skip ahead to [step 6](#6-run-hq) and follow the checklist.
+HQ vérifie tout ce qui suit au démarrage et affiche une **liste de vérification** avec la commande exacte pour chaque élément manquant : tu peux donc aussi passer directement à l'[étape 6](#6-lancer-hq) et suivre la liste.
 
-## 1. Install Node.js, git and the GitHub CLI
+## 1. Installer Node.js, git et le GitHub CLI
 
 | | macOS | Linux (Ubuntu) | Windows 11 (PowerShell) |
 |---|---|---|---|
-| Node.js 20+ | `brew install node` | [nodesource](https://github.com/nodesource/distributions) or `nvm install 22` | `winget install OpenJS.NodeJS.LTS` |
+| Node.js 20+ | `brew install node` | [nodesource](https://github.com/nodesource/distributions) ou `nvm install 22` | `winget install OpenJS.NodeJS.LTS` |
 | git | `xcode-select --install` | `sudo apt install git` | `winget install Git.Git` |
 | GitHub CLI | `brew install gh` | `sudo apt install gh` | `winget install GitHub.cli` |
-| tmux | `brew install tmux` | `sudo apt install tmux` | not needed |
+| tmux | `brew install tmux` | `sudo apt install tmux` | inutile |
 
-No Homebrew on your Mac? Install it from [brew.sh](https://brew.sh) first.
+Pas de Homebrew sur ton Mac ? Installe-le d'abord depuis [brew.sh](https://brew.sh).
 
-On Windows, close and reopen the terminal after installing so the new commands are found.
+Sous Windows, ferme et rouvre le terminal après l'installation pour que les nouvelles commandes soient trouvées.
 
-Then sign in to GitHub:
+Connecte-toi ensuite à GitHub :
 
 ```bash
 gh auth login
 ```
 
-## 2. Install Docker Sandboxes
+## 2. Installer Docker Sandboxes
 
-Every agent runs in its own Docker Sandbox: a small VM with its own copy of your repo. Agents can't touch the rest of your machine.
+Chaque agent tourne dans sa propre Docker Sandbox : une petite VM avec sa propre copie de ton dépôt. Les agents ne peuvent pas toucher au reste de ta machine.
 
-| macOS | Linux (Ubuntu 24.04+, needs KVM) | Windows 11 |
+| macOS | Linux (Ubuntu 24.04+, KVM requis) | Windows 11 |
 |---|---|---|
 | `brew trust docker/tap && brew install docker/tap/sbx` | `curl -fsSL https://get.docker.com \| sudo SBX=1 sh` | `winget install Docker.sbx` |
 
-**Windows only:** turn on **Windows Hypervisor Platform** (Start → "Turn Windows features on or off"), then restart.
+**Windows uniquement :** active **Windows Hypervisor Platform** (Démarrer → « Activer ou désactiver des fonctionnalités Windows »), puis redémarre.
 
-Check it worked:
+Vérifie que ça a marché :
 
 ```bash
 sbx version
 ```
 
-## 3. Sign in and choose a network policy
+## 3. Te connecter et choisir une politique réseau
 
 ```bash
 sbx login
 ```
 
-This opens your browser to sign in with your Docker account.
+Cela ouvre ton navigateur pour te connecter avec ton compte Docker.
 
-Next, choose what sandboxes are allowed to reach on the internet. **This is required once on every new install**; sandboxes can't start until it's set:
+Choisis ensuite ce que les sandboxes ont le droit de joindre sur internet. **C'est obligatoire une fois sur chaque nouvelle installation** ; les sandboxes ne démarrent pas tant que ce n'est pas fait :
 
 ```bash
 sbx policy init balanced
 ```
 
-| Policy | Sandboxes can reach |
+| Politique | Les sandboxes peuvent joindre |
 |---|---|
-| **balanced** (recommended) | Typical development traffic: AI services, package registries, GitHub. Everything else is blocked unless you allow it. |
-| allow-all | Anything on the internet. |
-| deny-all | Nothing, unless you allow it domain by domain. |
+| **balanced** (recommandée) | Le trafic de développement courant : services d'IA, registres de paquets, GitHub. Tout le reste est bloqué sauf si tu l'autorises. |
+| allow-all | N'importe quoi sur internet. |
+| deny-all | Rien, sauf ce que tu autorises domaine par domaine. |
 
-You can allow extra domains for one agent later in **Settings → Sandbox**. To start over with a different policy, run `sbx policy reset`. HQ never changes this policy; it only adds one rule so sandboxes can reach HQ itself.
+Tu pourras autoriser des domaines supplémentaires pour un agent plus tard dans **Réglages → Sandbox**. Pour repartir de zéro avec une autre politique, lance `sbx policy reset`. HQ ne modifie jamais cette politique ; il ajoute seulement une règle pour que les sandboxes puissent joindre HQ lui-même.
 
-## 4. Give sandboxes access to GitHub
+## 4. Donner aux sandboxes l'accès à GitHub
 
-Agents push branches and open pull requests from inside their sandbox. Store your GitHub token in Docker's secret store; the sandbox proxy adds it to GitHub requests, so the token itself never enters the VM:
+Les agents poussent des branches et ouvrent des pull requests depuis leur sandbox. Stocke ton token GitHub dans le magasin de secrets de Docker ; le proxy de la sandbox l'ajoute aux requêtes vers GitHub, si bien que le token lui-même n'entre jamais dans la VM :
 
 ```bash
 sbx secret set github --command "gh auth token"
 ```
 
-Using **Codex** agents? Also sign in with ChatGPT once:
+Tu utilises des agents **Codex** ? Connecte-toi aussi une fois avec ChatGPT :
 
 ```bash
 sbx secret set openai --oauth
 ```
 
-Claude Code agents ask you to sign in the first time they start. Do it in the agent's terminal inside HQ.
+Les agents Claude Code te demandent de te connecter au premier démarrage. Fais-le dans le terminal de l'agent, dans HQ.
 
-## 5. Prepare a GitHub repo
+## 5. Préparer un dépôt GitHub
 
-HQ works on a git repo that has a GitHub remote called `origin`. Each agent clones it, works on its own branch, and opens pull requests there. HQ follows those PRs and their reviews.
+HQ travaille sur un dépôt git qui a un remote GitHub nommé `origin`. Chaque agent le clone, travaille sur sa propre branche et y ouvre des pull requests. HQ suit ces PRs et leurs revues.
 
-**An existing project** that's already on GitHub: nothing to do. Just open a terminal in its folder.
+**Un projet existant** déjà sur GitHub : rien à faire. Ouvre simplement un terminal dans son dossier.
 
-**A new project:**
+**Un nouveau projet :**
 
 ```bash
 mkdir my-app && cd my-app
@@ -100,46 +100,54 @@ git add . && git commit -m "Initial commit"
 gh repo create my-app --private --source . --push
 ```
 
-Tip: add a short `plan.md` (stack, features, phases) and push it before starting. The lead agent reads it to plan the work. Don't name it `docs/plan.md`; HQ can write that file itself (Settings → Project → Export plan).
+Astuce : ajoute un court `plan.md` (stack, fonctionnalités, phases) et pousse-le avant de démarrer. L'agent lead le lit pour planifier le travail. Ne l'appelle pas `docs/plan.md` : HQ peut écrire ce fichier lui-même (Réglages → Projet → Exporter le plan).
 
-## 6. Run HQ
+## 6. Lancer HQ
 
-From your project's folder:
+Origin HQ est distribué en interne via GitHub Packages. Une seule fois, configure le registre et connecte-toi (nom d'utilisateur : ton identifiant GitHub ; mot de passe : un token personnel avec le scope `read:packages`) :
+
+```bash
+npm config set @origin-studio:registry https://npm.pkg.github.com
+npm login --scope=@origin-studio --registry=https://npm.pkg.github.com
+```
+
+Depuis le dossier de ton projet :
 
 ```bash
 npx @origin-studio/origin-hq@latest
 ```
 
-`@latest` makes sure npx doesn't reuse an old version it cached. HQ opens your browser. If it doesn't, open the `http://127.0.0.1:7420/?token=…` link printed in the terminal.
+`@latest` évite que npx réutilise une ancienne version gardée en cache. HQ ouvre ton navigateur. Sinon, ouvre le lien `http://127.0.0.1:7420/?token=…` affiché dans le terminal.
 
-- **Welcome:** name the project, pick a lead and workers (Claude Code or Codex for each) and a review tool. Optionally pick your stack (frameworks, auth, payments, database, analytics, security): agents then get those tools' agent skills and know what the project uses. This is saved to `.originhq/config.json` in your repo.
-- **Setup checklist:** anything still missing shows here with a **Copy** button and, for safe commands, **Run in terminal**. Press **Check again** after fixing something.
+- **Bienvenue :** nomme le projet, choisis un lead et des workers (Claude Code ou Codex pour chacun) et un outil de revue. Tu peux aussi choisir ta stack (frameworks, authentification, paiement, base de données, analytics, sécurité) : les agents reçoivent alors les skills d'agent de ces outils et savent ce que le projet utilise. Cela est enregistré dans `.originhq/config.json` dans ton dépôt.
+- **Liste de vérification :** tout ce qui manque encore s'affiche ici avec un bouton **Copier** et, pour les commandes sans risque, **Lancer dans le terminal**. Clique sur **Revérifier** après avoir corrigé quelque chose.
 
-Leave the terminal running while you work. On macOS and Linux, agents keep running even if you close HQ; on Windows they stop with it (see [Windows](how-it-works.md#windows)).
+Laisse le terminal ouvert pendant que tu travailles. Sur macOS et Linux, les agents continuent de tourner même si tu fermes HQ ; sous Windows, ils s'arrêtent avec lui (voir [Windows](how-it-works.md#windows)).
 
-## 7. Start the team
+## 7. Démarrer l'équipe
 
-1. Press **Start team** in the top bar. The first start takes a minute or two while each sandbox is created.
-2. Click the lead (or press **1**) and open the **Messages** tab. Tell them what to build, for example:
-   > Read plan.md. Create a board for Phase 1, plan its tasks with the files each one touches, and assign them.
-3. Watch the office: tasks appear on the plan wall, agents work at their desks, and PRs roll through the review gate.
-4. Review and merge PRs on GitHub yourself. HQ never merges. When you merge, the task is marked done.
+1. Clique sur **Démarrer l'équipe** dans la barre du haut. Le premier démarrage prend une minute ou deux, le temps de créer chaque sandbox.
+2. Clique sur le lead (ou appuie sur **1**) et ouvre l'onglet **Messages**. Dis-lui ce qu'il faut construire, par exemple :
+   > Lis plan.md. Crée un tableau pour la phase 1, planifie ses tâches avec les fichiers que chacune touche, et assigne-les.
+3. Observe le bureau : les tâches apparaissent sur le mur du plan, les agents travaillent à leur bureau et les PRs avancent dans la porte de revue.
+4. Relis et fusionne les PRs toi-même sur GitHub. HQ ne fusionne jamais. Quand tu fusionnes, la tâche est marquée comme terminée.
 
-An agent with a red **Needs input** badge is waiting for you. Click them and answer in their terminal.
+Un agent avec un badge rouge **Attend une réponse** t'attend. Clique dessus et réponds dans son terminal.
 
-To give agents MCP servers (Supabase, Stripe, your own…), use **Settings → MCP**: add the server, sign in if it asks, and tick the agents that should get it.
+Pour donner des serveurs MCP aux agents (Supabase, Stripe, le tien…), va dans **Réglages → MCP** : ajoute le serveur, connecte-toi s'il le demande, et coche les agents qui doivent l'avoir.
 
-When an agent needs a website its sandbox blocks (a tool's docs, an API), it asks instead of guessing: its drawer shows the domain and why, with **Allow for this agent / Allow for everyone / Deny**. To allow your stack's docs up front, use **Settings → Stack → Network access**.
+Quand un agent a besoin d'un site que sa sandbox bloque (la doc d'un outil, une API), il demande au lieu de deviner : son panneau affiche le domaine et la raison, avec **Autoriser pour {agent} / Autoriser pour tout le monde / Refuser**. Pour autoriser d'avance les docs de ta stack, va dans **Réglages → Stack → Accès réseau**.
 
-## Something not working?
+## Un problème ?
 
-| Problem | Fix |
+| Problème | Solution |
 |---|---|
-| Start fails with "network policy has not been initialized" | Step 3: `sbx policy init balanced`. |
-| Start fails with a Docker sign-in error | Your sign-in expired: `sbx login`, then **Check again**. |
-| Agents can't push or open PRs | Step 4 (`sbx secret set github …`), and check the repo has a GitHub `origin` (step 5). |
-| A Codex agent waits on "Do you trust this folder?" | Answer it once in the agent's terminal. HQ never answers trust prompts for you. |
-| "Port 7420 is in use" | Another HQ is running. Stop it or use `--port 7421`. |
-| Windows: `listen EACCES` | Windows reserved that port. Use `--port 8420`. |
+| Le démarrage échoue avec « network policy has not been initialized » | Étape 3 : `sbx policy init balanced`. |
+| Le démarrage échoue avec une erreur de connexion Docker | Ta connexion a expiré : `sbx login`, puis **Revérifier**. |
+| Les agents ne peuvent pas pousser ni ouvrir de PR | Étape 4 (`sbx secret set github …`), et vérifie que le dépôt a un `origin` GitHub (étape 5). |
+| Un agent Codex attend sur « Do you trust this folder? » | Réponds-y une fois dans le terminal de l'agent. HQ ne répond jamais aux demandes de confiance à ta place. |
+| `npx` échoue avec une erreur 401 ou 404 | Refais la configuration du registre et le `npm login` de l'étape 6, avec un token qui a `read:packages`. |
+| « Port 7420 is in use » | Un autre HQ tourne déjà. Arrête-le ou utilise `--port 7421`. |
+| Windows : `listen EACCES` | Windows a réservé ce port. Utilise `--port 8420`. |
 
-More in the [README](../README.md#troubleshooting). To learn what HQ does behind the office, read [How it works](how-it-works.md).
+Plus de pistes dans le [README](../README.md#dépannage). Pour comprendre ce que fait HQ derrière le bureau, lis [Comment ça marche](how-it-works.md).

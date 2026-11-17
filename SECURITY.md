@@ -1,26 +1,26 @@
-# Security policy
+# Politique de sécurité
 
-## Reporting a vulnerability
+## Signaler une vulnérabilité
 
-Please **don't** report security issues in public issues, pull requests or discussions.
+Merci de **ne pas** signaler de problème de sécurité dans des issues, des pull requests ou des discussions publiques.
 
-Report them privately through GitHub: **[Report a vulnerability](https://github.com/origin-studio/origin-hq/security/advisories/new)** (the repo's **Security** tab). Only the maintainers can see your report.
+Signale-le en privé via GitHub : **[Signaler une vulnérabilité](https://github.com/origin-studio/origin-hq/security/advisories/new)** (onglet **Security** du dépôt). Seuls les mainteneurs voient ton signalement.
 
-Please include what you found, the steps to reproduce it, and the HQ, Docker Sandboxes (`sbx version`) and OS versions you used.
+Indique ce que tu as trouvé, les étapes pour le reproduire, ainsi que les versions de HQ, de Docker Sandboxes (`sbx version`) et de ton système d'exploitation.
 
-We'll confirm we got your report within 2 business days, keep you updated while we fix it, and credit you in the advisory if you'd like.
+Nous confirmons la réception de ton signalement sous 2 jours ouvrés, te tenons informé pendant la correction et te citons dans l'avis si tu le souhaites.
 
-## What counts
+## Ce qui compte
 
-Origin HQ runs AI agents on your machine, so we especially want to hear about:
+Origin HQ fait tourner des agents IA sur ta machine, donc nous voulons tout particulièrement entendre parler de :
 
-- an agent getting out of its Docker Sandbox, or reaching files, keys or programs on your machine it shouldn't;
-- an agent reaching websites that aren't allowed for its sandbox;
-- anything that lets a web page, another user on the machine, or an agent control HQ (its local server, WebSocket or Team MCP) without its token;
-- secrets (API keys, service keys, app variables) leaking into a sandbox, logs, the browser or git.
+- un agent qui sort de sa Docker Sandbox, ou accède à des fichiers, des clés ou des programmes de ta machine auxquels il ne devrait pas accéder ;
+- un agent qui atteint des sites web non autorisés pour sa sandbox ;
+- tout ce qui permet à une page web, à un autre utilisateur de la machine ou à un agent de piloter HQ (son serveur local, son WebSocket ou son MCP d'équipe) sans son token ;
+- des secrets (clés d'API, clés de service, variables d'app) qui fuient dans une sandbox, des logs, le navigateur ou git.
 
-Bugs in Docker Sandboxes itself should go to Docker as well. We're happy to help pass them on.
+Les bugs de Docker Sandboxes lui-même doivent aussi être signalés à Docker. Nous t'aidons volontiers à les transmettre.
 
-## Supported versions
+## Versions prises en charge
 
-Only the latest release on npm gets security fixes. Update with `npx @origin-studio/origin-hq@latest`.
+Seule la dernière version publiée sur GitHub Packages reçoit les correctifs de sécurité. Mets à jour avec `npx @origin-studio/origin-hq@latest`.

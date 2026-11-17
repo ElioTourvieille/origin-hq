@@ -1,50 +1,50 @@
-# Contributing to Origin HQ
+# Contribuer à Origin HQ
 
-## Run it from source
+## Lancer depuis les sources
 
-Needs Node.js 20+ and pnpm 10 or 11 (`corepack enable` gets you pnpm).
+Il faut Node.js 20+ et pnpm 10 ou 11 (`corepack enable` installe pnpm).
 
 ```bash
 git clone https://github.com/origin-studio/origin-hq && cd origin-hq
 pnpm install
-pnpm dev                                   # the UI with fake data, no agents
-HQ_REPO=~/developer/hq-test pnpm dev:hq    # the real HQ server + UI, with hot reload
+pnpm dev                                   # l'UI avec de fausses données, sans agents
+HQ_REPO=~/developer/hq-test pnpm dev:hq    # le vrai serveur HQ + l'UI, avec rechargement à chaud
 ```
 
-`pnpm dev` is a demo with fake data: nothing runs and nothing leaves the browser. To test a change for real, use `pnpm dev:hq` or `pnpm hq` against a throwaway repo.
+`pnpm dev` est une démo avec de fausses données : rien ne tourne et rien ne quitte le navigateur. Pour tester une modification pour de vrai, utilise `pnpm dev:hq` ou `pnpm hq` sur un dépôt jetable.
 
-| Command | Does |
+| Commande | Effet |
 | --- | --- |
-| `pnpm dev` | Demo UI with fake data at http://localhost:5173 |
-| `pnpm dev:hq` | Real HQ server + UI with hot reload (`HQ_REPO=<path>`) |
-| `pnpm hq` | Builds the UI, then runs HQ like a release (`--repo <path> --port 7420`) |
-| `pnpm build` | Type-checks, builds the UI to `dist/` and the server to `dist-server/` |
-| `pnpm typecheck` | Type-check only |
-| `npm pack` | Builds the npm tarball, to test it before publishing |
+| `pnpm dev` | UI de démo avec de fausses données sur http://localhost:5173 |
+| `pnpm dev:hq` | Vrai serveur HQ + UI avec rechargement à chaud (`HQ_REPO=<path>`) |
+| `pnpm hq` | Construit l'UI, puis lance HQ comme une release (`--repo <path> --port 7420`) |
+| `pnpm build` | Vérifie les types, construit l'UI dans `dist/` et le serveur dans `dist-server/` |
+| `pnpm typecheck` | Vérification des types uniquement |
+| `npm pack` | Construit le tarball npm, pour le tester avant publication |
 
-Start HQ with `HQ_DEBUG=1` to log why a queued message is waiting.
+Lance HQ avec `HQ_DEBUG=1` pour journaliser la raison pour laquelle un message en file d'attente patiente.
 
-## Where things are
+## Où se trouvent les choses
 
 ```
 src/
-  data/      Types, the OfficeDataSource interface, fake (data/mock) and real (data/ws) data
-  store/     Zustand stores; the only code that talks to the data source
-  office/    The PixiJS pixel office: layout, sprites, agents, belt
-  ui/        Top bar, team panel, activity, drawers, settings, setup checklist, welcome
-server/      Local HQ server: setup checks, workspaces, sessions (tmux, or HQ-run on Windows), sbx, hooks, Team MCP, GitHub
-bin/         The origin-hq command
-docs/        User guides
-context/     Implementation plans, and the first UI build brief (001-ui-build-context.md)
+  data/      Types, interface OfficeDataSource, données fausses (data/mock) et réelles (data/ws)
+  store/     Stores Zustand ; le seul code qui parle à la source de données
+  office/    Le bureau pixel art PixiJS : plan, sprites, agents, tapis roulant
+  ui/        Barre du haut, panneau d'équipe, activité, panneaux, réglages, liste de vérification, bienvenue
+server/      Serveur HQ local : vérifications d'installation, workspaces, sessions (tmux, ou lancées par HQ sous Windows), sbx, hooks, MCP d'équipe, GitHub
+bin/         La commande origin-hq
+docs/        Guides utilisateur
+context/     Plans d'implémentation et premier brief de construction de l'UI (001-ui-build-context.md)
 ```
 
-## Docker Sandboxes versions
+## Versions de Docker Sandboxes
 
-HQ calls the `sbx` CLI and reads its output. sbx 0.48 changed several outputs (for example `sbx ls --json` and `sbx mcp ls --json` now return a bare array), so read sbx output in a way that accepts both the old and the new format. HQ is tested on sbx 0.47 and 0.50.
+HQ appelle le CLI `sbx` et lit sa sortie. sbx 0.48 a changé plusieurs sorties (par exemple `sbx ls --json` et `sbx mcp ls --json` renvoient désormais un tableau nu) : lis donc la sortie de sbx de façon à accepter l'ancien comme le nouveau format. HQ est testé sur sbx 0.47 et 0.50.
 
-## Releasing
+## Publier une version
 
-1. Bump `version` in `package.json` and merge to `main`.
-2. From a clean, up-to-date `main`, run `npm publish`. It builds first.
+1. Incrémente `version` dans `package.json` et fusionne dans `main`.
+2. Depuis un `main` propre et à jour, crée un tag `vX.Y.Z` correspondant à la version et pousse-le : `git tag vX.Y.Z && git push origin vX.Y.Z`. Le workflow `.github/workflows/release.yml` construit le paquet et le publie sur GitHub Packages.
 
-Seuls les membres de l'organisation GitHub origin-studio peuvent publier : un tag `vX.Y.Z` déclenche la publication (voir .github/workflows/release.yml).
+Seuls les membres de l'organisation GitHub origin-studio peuvent publier. Il ne faut pas lancer `npm publish` à la main : c'est le tag qui déclenche la publication.
