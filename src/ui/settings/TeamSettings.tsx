@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { nextAgentName } from "../../data/names";
+import { t } from "../../i18n";
 import { CLI_LABEL, type AgentCli, type AgentConfig, type AgentMode } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 import { agentPalette } from "../../theme/tokens";
@@ -9,7 +10,7 @@ import { RemoveAgentDialog } from "./RemoveAgentDialog";
 
 export function CliSelect({ value, onChange }: { value: AgentCli; onChange: (v: AgentCli) => void }) {
   return (
-    <select className="field" value={value} onChange={(e) => onChange(e.target.value as AgentCli)} aria-label="Coding agent">
+    <select className="field" value={value} onChange={(e) => onChange(e.target.value as AgentCli)} aria-label={t("settings.team.codingAgent")}>
       {(Object.keys(CLI_LABEL) as AgentCli[]).map((c) => (
         <option key={c} value={c}>
           {CLI_LABEL[c]}
@@ -28,9 +29,9 @@ export function TeamSettings() {
   return (
     <div className="flex flex-col gap-5">
       <section>
-        <SectionTitle>Team · {team.length} agents</SectionTitle>
+        <SectionTitle>{t(team.length === 1 ? "settings.team.title.one" : "settings.team.title.other", { n: team.length })}</SectionTitle>
         <p className="mb-3 text-[14px] text-muted">
-          Changes to model, mode or folder apply the next time the agent starts. One lead plans and assigns work. Every other agent gets its own desk, sandbox and (optionally) environment. The office grows as you add agents.
+          {t("settings.team.intro")}
         </p>
         <div className="flex flex-col gap-2">
           {team.map((a) => (
@@ -50,69 +51,69 @@ function AgentRow({ agent, expanded, onToggle, onRemove }: { agent: AgentConfig;
     <div className="border-[3px] border-ink bg-white">
       <div className="grid grid-cols-[40px_1fr_1fr_150px_130px_auto] items-end gap-2.5 p-2.5">
         <Portrait color={agent.color} lead={agent.isLead} />
-        <Field label="Name">
+        <Field label={t("settings.team.name")}>
           <CommitInput className="field" value={agent.name} onCommit={(v) => v.trim() && set({ name: v.trim() })} />
         </Field>
-        <Field label="Role">
+        <Field label={t("settings.team.role")}>
           {agent.isLead ? (
-            <div className="field flex h-9 items-center bg-cream-2">Lead</div>
+            <div className="field flex h-9 items-center bg-cream-2">{t("settings.team.lead")}</div>
           ) : (
             <CommitInput className="field" value={agent.role} list="role-suggestions" onCommit={(v) => v.trim() && set({ role: v.trim() })} />
           )}
         </Field>
-        <Field label="Agent">
+        <Field label={t("settings.team.agent")}>
           <CliSelect value={agent.cli} onChange={(cli) => set({ cli })} />
         </Field>
-        <Field label="Runs in">
+        <Field label={t("settings.team.runsIn")}>
           <select className="field" value={agent.mode} onChange={(e) => set({ mode: e.target.value as AgentMode })}>
-            <option value="sandbox">Sandbox</option>
-            <option value="local">Local</option>
+            <option value="sandbox">{t("settings.team.sandbox")}</option>
+            <option value="local">{t("settings.team.local")}</option>
           </select>
         </Field>
         <div className="flex gap-1.5">
           <button className="btn px-2 text-[13px]" aria-expanded={expanded} onClick={onToggle}>
-            {expanded ? "Less" : "More"}
+            {expanded ? t("settings.team.less") : t("settings.team.more")}
           </button>
           {!agent.isLead && (
             <button
               className="btn px-2 text-[13px] text-red"
               onClick={onRemove}
             >
-              Remove
+              {t("settings.team.remove")}
             </button>
           )}
         </div>
       </div>
       {agent.mode === "local" && (
         <div className="border-t-2 border-dashed border-cream-3 px-3 py-1 text-[12px] text-muted">
-          Local mode runs plain <code>{agent.cli}</code> in the agent's own folder. Permission prompts stay on.
+          {t("settings.team.localNote.before")} <code>{agent.cli}</code> {t("settings.team.localNote.after")}
         </div>
       )}
       {expanded && (
         <div className="grid grid-cols-2 gap-3 border-t-[3px] border-ink bg-cream p-3">
-          <Field label="Colour">
+          <Field label={t("settings.team.colour")}>
             <div className="flex flex-wrap gap-1.5">
               {agentPalette.map((c) => (
                 <button
                   key={c}
                   className="h-6 w-6 border-[3px] border-ink"
                   style={{ background: c, outline: c === agent.color ? "3px solid #241a2e" : undefined, outlineOffset: 1 }}
-                  aria-label={`Colour ${c}`}
+                  aria-label={t("settings.team.colourValue", { color: c })}
                   onClick={() => set({ color: c })}
                 />
               ))}
             </div>
           </Field>
-          <Field label="Start with model" hint="Optional. Leave empty to use the CLI's default — you can always switch with /model in the terminal. Set it to keep a choice across restarts (e.g. Opus for the lead).">
+          <Field label={t("settings.team.model")} hint={t("settings.team.modelHint")}>
             <CommitInput
               className="field"
               value={agent.model}
-              placeholder={`${CLI_LABEL[agent.cli]} default`}
+              placeholder={t("settings.team.modelDefault", { cli: CLI_LABEL[agent.cli] })}
               list={agent.cli === "codex" ? "codex-models" : "claude-models"}
               onCommit={(v) => set({ model: v.trim() })}
             />
           </Field>
-          <Field label="Skills" hint="Comma separated. Copied into the agent's .claude/skills.">
+          <Field label={t("settings.team.skills")} hint={t("settings.team.skillsHint")}>
             <CommitInput
               className="field"
               value={agent.skills.join(", ")}
@@ -120,17 +121,17 @@ function AgentRow({ agent, expanded, onToggle, onRemove }: { agent: AgentConfig;
             />
           </Field>
           <div className="col-span-2">
-            <Field label="Folder" hint="Leave empty and HQ keeps its own clone of the repo for this agent. Or enter an existing git folder.">
+            <Field label={t("settings.team.folder")} hint={t("settings.team.folderHint")}>
               <CommitInput
                 className="field font-term text-[17px]"
                 value={agent.workspacePath ?? ""}
-                placeholder={`HQ-managed: ~/.originhq/…/${agent.id}`}
+                placeholder={t("settings.team.folderPlaceholder", { id: agent.id })}
                 onCommit={(v) => set({ workspacePath: v.trim() || null })}
               />
             </Field>
           </div>
           <div className="col-span-2">
-            <Field label="ROLE.md" hint="Who this agent is. HQ adds the team, rules and tools, writes it to .originhq-role.md in the agent's folder (never committed) and loads it when the session starts. A ROLE.md the folder already has is included too, never overwritten.">
+            <Field label="ROLE.md" hint={t("settings.team.roleMdHint")}>
               <CommitInput multiline className="field h-[120px] resize-y font-term text-[17px] leading-tight" value={agent.roleMd} onCommit={(v) => set({ roleMd: v })} />
             </Field>
           </div>
@@ -153,7 +154,7 @@ function AddAgent() {
   };
   return (
     <section className="border-[3px] border-dashed border-ink p-3">
-      <SectionTitle>Add an agent</SectionTitle>
+      <SectionTitle>{t("settings.team.addTitle")}</SectionTitle>
       <form
         className="grid grid-cols-[1fr_1fr_150px_130px_auto] items-end gap-2.5"
         onSubmit={(e) => {
@@ -161,27 +162,27 @@ function AddAgent() {
           add();
         }}
       >
-        <Field label="Name">
+        <Field label={t("settings.team.name")}>
           <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder={suggested} />
         </Field>
-        <Field label="Role">
+        <Field label={t("settings.team.role")}>
           <input className="field" value={role} list="role-suggestions" onChange={(e) => setRole(e.target.value)} />
         </Field>
-        <Field label="Agent">
+        <Field label={t("settings.team.agent")}>
           <CliSelect value={cli} onChange={setCli} />
         </Field>
-        <Field label="Runs in">
+        <Field label={t("settings.team.runsIn")}>
           <select className="field" value={mode} onChange={(e) => setMode(e.target.value as AgentMode)}>
-            <option value="sandbox">Sandbox</option>
-            <option value="local">Local</option>
+            <option value="sandbox">{t("settings.team.sandbox")}</option>
+            <option value="local">{t("settings.team.local")}</option>
           </select>
         </Field>
         <button className="btn" type="submit">
-          Add
+          {t("settings.team.add")}
         </button>
       </form>
       <p className="mt-2 text-[12px] text-muted">
-        HQ starts a new sandbox with the lead's network policy and allows it to reach HQ at host.docker.internal.
+        {t("settings.team.addNote")}
       </p>
       <datalist id="codex-models">
         <option value="gpt-5.6-sol" />

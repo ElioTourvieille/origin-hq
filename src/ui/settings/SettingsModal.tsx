@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { t } from "../../i18n";
 import { ui, useUi, type SettingsTab } from "../../store/ui";
 import { BoardsSettings } from "./BoardsSettings";
 import { ProjectSettings } from "./ProjectSettings";
@@ -9,13 +10,13 @@ import { TeamSettings } from "./TeamSettings";
 import { WorkflowSettings } from "./WorkflowSettings";
 
 const TABS: { id: SettingsTab; label: string; hint: string }[] = [
-  { id: "team", label: "Team", hint: "Agents, roles, skills" },
-  { id: "workflow", label: "Workflow", hint: "Review, merge, deploy" },
-  { id: "stack", label: "Stack", hint: "Frameworks, tools" },
-  { id: "mcp", label: "MCP", hint: "Servers for agents" },
-  { id: "sandbox", label: "Sandbox", hint: "Network, proxy, secrets" },
-  { id: "boards", label: "Boards", hint: "Progress boards" },
-  { id: "project", label: "Project", hint: "Repo and HQ" },
+  { id: "team", label: t("settings.tab.team"), hint: t("settings.tab.teamHint") },
+  { id: "workflow", label: t("settings.tab.workflow"), hint: t("settings.tab.workflowHint") },
+  { id: "stack", label: t("settings.tab.stack"), hint: t("settings.tab.stackHint") },
+  { id: "mcp", label: t("settings.tab.mcp"), hint: t("settings.tab.mcpHint") },
+  { id: "sandbox", label: t("settings.tab.sandbox"), hint: t("settings.tab.sandboxHint") },
+  { id: "boards", label: t("settings.tab.boards"), hint: t("settings.tab.boardsHint") },
+  { id: "project", label: t("settings.tab.project"), hint: t("settings.tab.projectHint") },
 ];
 
 export function SettingsModal() {
@@ -28,7 +29,7 @@ export function SettingsModal() {
       className="fixed inset-0 z-40 grid place-items-center bg-[rgba(36,26,46,0.55)] p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Settings"
+      aria-label={t("settings.tab.title")}
       onMouseDown={(e) => e.target === e.currentTarget && ui.closeSettings()}
     >
       <motion.div
@@ -38,23 +39,23 @@ export function SettingsModal() {
         className="panel flex h-[min(760px,calc(100dvh-2rem))] w-[min(1080px,100%)] flex-col"
       >
         <div className="flex items-center gap-3 border-b-[3px] border-ink px-4 py-2">
-          <h2 className="m-0 flex-1 text-[22px] font-bold">Settings</h2>
-          <span className="text-[13px] text-muted">Changes apply right away.</span>
-          <button className="btn px-2.5" aria-label="Close settings" onClick={() => ui.closeSettings()}>
+          <h2 className="m-0 flex-1 text-[22px] font-bold">{t("settings.tab.title")}</h2>
+          <span className="text-[13px] text-muted">{t("settings.tab.subtitle")}</span>
+          <button className="btn px-2.5" aria-label={t("settings.tab.close")} onClick={() => ui.closeSettings()}>
             ✕
           </button>
         </div>
         <div className="flex min-h-0 flex-1">
-          <nav className="flex w-[200px] shrink-0 flex-col gap-2 border-r-[3px] border-ink bg-cream-2 p-3" aria-label="Settings sections">
-            {TABS.map((t) => (
+          <nav className="flex w-[200px] shrink-0 flex-col gap-2 border-r-[3px] border-ink bg-cream-2 p-3" aria-label={t("settings.tab.sections")}>
+            {TABS.map((tab) => (
               <button
-                key={t.id}
+                key={tab.id}
                 className="btn block px-2.5 py-1 text-left"
-                aria-pressed={settings.tab === t.id}
-                onClick={() => ui.openSettings(t.id, settings.agentId)}
+                aria-pressed={settings.tab === tab.id}
+                onClick={() => ui.openSettings(tab.id, settings.agentId)}
               >
-                <div className="text-[16px]">{t.label}</div>
-                <div className="text-[11px] font-normal text-muted">{t.hint}</div>
+                <div className="text-[16px]">{tab.label}</div>
+                <div className="text-[11px] font-normal text-muted">{tab.hint}</div>
               </button>
             ))}
           </nav>

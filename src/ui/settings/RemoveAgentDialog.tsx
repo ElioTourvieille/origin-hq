@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../../i18n";
 import type { AgentConfig } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 
@@ -28,36 +29,43 @@ export function RemoveAgentDialog({ agent, onClose }: { agent: AgentConfig; onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(36,26,46,0.55)] p-4" role="dialog" aria-modal="true" aria-label={`Remove ${agent.name}`}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(36,26,46,0.55)] p-4" role="dialog" aria-modal="true" aria-label={t("settings.remove.dialog", { name: agent.name })}>
       <div className="panel w-[min(560px,100%)] p-4">
-        <h3 className="mb-1 text-[20px] font-bold">Remove {agent.name} from the team?</h3>
-        <p className="mb-3 text-[13px] text-muted">Their session stops, and their unfinished tasks go back to the board.</p>
+        <h3 className="mb-1 text-[20px] font-bold">{t("settings.remove.title", { name: agent.name })}</h3>
+        <p className="mb-3 text-[13px] text-muted">{t("settings.remove.note")}</p>
 
-        {loading && <p className="blink mb-3 font-term text-[18px]">Checking {agent.name}'s folder…</p>}
+        {loading && <p className="blink mb-3 font-term text-[18px]">{t("settings.remove.checking", { name: agent.name })}</p>}
 
         {info && (
           <div className="mb-3 flex flex-col gap-2.5">
             <label className={`flex items-start gap-2 border-2 border-ink bg-white p-2 ${info.sandboxExists ? "" : "opacity-60"}`}>
               <input type="checkbox" className="mt-1" checked={deleteSandbox && info.sandboxExists} disabled={!info.sandboxExists} onChange={(e) => setDeleteSandbox(e.target.checked)} />
               <span className="min-w-0">
-                <b className="text-[15px]">Delete {agent.name}'s sandbox (the VM)</b>
-                <span className="block font-term text-[16px] text-muted">{info.sandboxExists ? `sbx rm ${info.sandboxName}` : "No sandbox exists"}</span>
-                <span className="block text-[12px] text-muted">Safe: the code lives in the folder, not the VM. Anything installed inside the VM is lost.</span>
+                <b className="text-[15px]">{t("settings.remove.deleteSandbox", { name: agent.name })}</b>
+                <span className="block font-term text-[16px] text-muted">{info.sandboxExists ? `sbx rm ${info.sandboxName}` : t("settings.remove.noSandbox")}</span>
+                <span className="block text-[12px] text-muted">{t("settings.remove.sandboxSafe")}</span>
               </span>
             </label>
 
             <label className={`flex items-start gap-2 border-2 p-2 ${atRisk && deleteFolder ? "border-red bg-[#ffe1ea]" : "border-ink bg-white"} ${info.managed && info.exists ? "" : "opacity-60"}`}>
               <input type="checkbox" className="mt-1" checked={deleteFolder} disabled={!info.managed || !info.exists} onChange={(e) => setDeleteFolder(e.target.checked)} />
               <span className="min-w-0">
-                <b className="text-[15px]">Delete {agent.name}'s folder</b>
+                <b className="text-[15px]">{t("settings.remove.deleteFolder", { name: agent.name })}</b>
                 <span className="block truncate font-term text-[16px] text-muted" title={info.path}>{info.path}</span>
-                {!info.managed && <span className="block text-[12px] text-muted">This is your own folder, so HQ never deletes it.</span>}
-                {info.managed && !info.exists && <span className="block text-[12px] text-muted">The folder doesn't exist.</span>}
+                {!info.managed && <span className="block text-[12px] text-muted">{t("settings.remove.notManaged")}</span>}
+                {info.managed && !info.exists && <span className="block text-[12px] text-muted">{t("settings.remove.folderMissing")}</span>}
                 {info.managed && info.exists && (
                   <span className={`block text-[12px] ${atRisk ? "font-semibold text-red" : "text-muted"}`}>
                     {atRisk
-                      ? `⚠ ${[info.unpushedCommits ? `${info.unpushedCommits} commit${info.unpushedCommits > 1 ? "s" : ""} not pushed` : "", info.changedFiles ? `${info.changedFiles} file${info.changedFiles > 1 ? "s" : ""} changed` : ""].filter(Boolean).join(" · ")} — deleting loses them.`
-                      : "Everything here is committed and pushed."}
+                      ? t("settings.remove.atRisk", {
+                          list: [
+                            info.unpushedCommits ? t(info.unpushedCommits > 1 ? "settings.remove.unpushed.other" : "settings.remove.unpushed.one", { n: info.unpushedCommits }) : "",
+                            info.changedFiles ? t(info.changedFiles > 1 ? "settings.remove.changed.other" : "settings.remove.changed.one", { n: info.changedFiles }) : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · "),
+                        })
+                      : t("settings.remove.clean")}
                   </span>
                 )}
               </span>
@@ -67,10 +75,10 @@ export function RemoveAgentDialog({ agent, onClose }: { agent: AgentConfig; onCl
 
         <div className="flex justify-end gap-2">
           <button className="btn" onClick={onClose}>
-            Cancel
+            {t("settings.remove.cancel")}
           </button>
           <button className="btn text-red" disabled={loading} onClick={remove}>
-            Remove {agent.name}
+            {t("settings.remove.confirm", { name: agent.name })}
           </button>
         </div>
       </div>

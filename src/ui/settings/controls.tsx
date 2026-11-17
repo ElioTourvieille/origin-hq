@@ -2,6 +2,7 @@
 // isn't updated on every keystroke.
 
 import { useEffect, useState } from "react";
+import { t } from "../../i18n";
 
 interface Props {
   value: string;
@@ -48,7 +49,7 @@ export function ChipList({
   const add = () => {
     const v = draft.trim().toLowerCase();
     if (!v) return;
-    const err = validate?.(v) ?? (items.includes(v) ? "Already in the list" : null);
+    const err = validate?.(v) ?? (items.includes(v) ? t("settings.controls.duplicate") : null);
     if (err) return setError(err);
     onChange([...items, v]);
     setDraft("");
@@ -57,11 +58,11 @@ export function ChipList({
   return (
     <div>
       <div className="mb-2 flex flex-wrap gap-1.5">
-        {items.length === 0 && <span className="text-[13px] text-muted">None</span>}
+        {items.length === 0 && <span className="text-[13px] text-muted">{t("settings.controls.none")}</span>}
         {items.map((d) => (
           <span key={d} className="chip font-term text-[15px]">
             {d}
-            <button className="ml-1 text-[12px] leading-none" aria-label={`Remove ${d}`} onClick={() => onChange(items.filter((x) => x !== d))}>
+            <button className="ml-1 text-[12px] leading-none" aria-label={t("settings.controls.removeItem", { item: d })} onClick={() => onChange(items.filter((x) => x !== d))}>
               ✕
             </button>
           </span>
@@ -76,7 +77,7 @@ export function ChipList({
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
         />
         <button className="btn" onClick={add} disabled={!draft.trim()}>
-          Add
+          {t("settings.controls.add")}
         </button>
       </div>
       {error && <div className="mt-1 text-[12px] text-red">{error}</div>}
@@ -96,4 +97,4 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 export const isDomain = (v: string) =>
   /^(\*\.)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?$/.test(v) || /^host\.docker\.internal(:\d+)?$/.test(v) || /^localhost(:\d+)?$/.test(v)
     ? null
-    : "Enter a domain like registry.npmjs.org or *.example.com";
+    : t("settings.controls.badDomain");

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../i18n";
 import {
   EMPTY_STACK,
   frameworks,
@@ -30,17 +31,16 @@ export function StackSettings() {
   return (
     <div className="flex flex-col gap-5">
       <p className="m-0 text-[14px] text-muted">
-        Optional. Tell the agents what this project is built with: they'll get it in their ROLE.md, the tools' agent skills, and access to their docs once you allow it.
-        Skip it and agents work as before.
+        {t("settings.stack.intro")}
       </p>
 
       <Frameworks stack={stack} save={save} />
 
       <section>
-        <SectionTitle>Tools</SectionTitle>
+        <SectionTitle>{t("settings.stack.tools")}</SectionTitle>
         <div className="flex flex-col gap-2">
           {STACK_CATEGORIES.map((c) => (
-            <ToolRow key={c.id} category={c.id} label={c.label} hint={c.hint} stack={stack} save={save} />
+            <ToolRow key={c.id} category={c.id} label={t(`settings.stack.category.${c.id}`)} hint={t(`settings.stack.categoryHint.${c.id}`)} stack={stack} save={save} />
           ))}
         </div>
       </section>
@@ -50,13 +50,13 @@ export function StackSettings() {
           <Access stack={stack} sandboxed={team.filter((a) => a.mode === "sandbox").map((a) => a.id)} />
           <Keys stack={stack} />
           <section>
-            <SectionTitle>What agents read</SectionTitle>
-            <p className="mb-2 text-[13px] text-muted">Added to every agent's ROLE.md the next time it starts.</p>
+            <SectionTitle>{t("settings.stack.whatAgentsRead")}</SectionTitle>
+            <p className="mb-2 text-[13px] text-muted">{t("settings.stack.whatAgentsReadNote")}</p>
             <pre className="m-0 whitespace-pre-wrap border-[3px] border-ink bg-navy-2 p-3 font-term text-[16px] leading-tight text-[#dfe6ff]">{stackRoleMd(stack)}</pre>
           </section>
           <div>
             <button className="btn text-[13px]" onClick={() => officeActions.updateStack(null)}>
-              Clear stack
+              {t("settings.stack.clear")}
             </button>
           </div>
         </>
@@ -73,10 +73,10 @@ function Frameworks({ stack, save }: { stack: StackConfig; save: (s: StackConfig
 
   return (
     <section>
-      <SectionTitle>Frameworks</SectionTitle>
-      <p className="mb-2 text-[13px] text-muted">Pick one or more, e.g. Next.js for the app and Express for an API.</p>
+      <SectionTitle>{t("settings.stack.frameworks")}</SectionTitle>
+      <p className="mb-2 text-[13px] text-muted">{t("settings.stack.frameworksHint")}</p>
       <div className="mb-3 flex flex-wrap gap-1.5">
-        {[...frameworks(), { id: "other", name: "Other" }].map((f) => (
+        {[...frameworks(), { id: "other", name: t("settings.stack.other") }].map((f) => (
           <button key={f.id} className="btn px-2 py-0.5 text-[13px]" aria-pressed={chosen(f.id)} onClick={() => toggle(f.id)}>
             {f.name}
           </button>
@@ -86,21 +86,21 @@ function Frameworks({ stack, save }: { stack: StackConfig; save: (s: StackConfig
         <div className="flex flex-col gap-2">
           {stack.frameworks.map((f, i) => (
             <div key={f.id} className="grid grid-cols-[150px_1fr_1fr] items-end gap-2 border-[3px] border-ink bg-white px-3 py-2">
-              <b className="pb-2 text-[15px]">{f.id === "other" ? "Other" : stackTool(f.id)?.name}</b>
+              <b className="pb-2 text-[15px]">{f.id === "other" ? t("settings.stack.other") : stackTool(f.id)?.name}</b>
               {f.id === "other" ? (
-                <Field label="Name">
-                  <CommitInput className="field" value={f.name ?? ""} placeholder="Remix" onCommit={(v) => patch(i, { name: v.trim() || undefined })} />
+                <Field label={t("settings.stack.name")}>
+                  <CommitInput className="field" value={f.name ?? ""} placeholder={"Remix"} onCommit={(v) => patch(i, { name: v.trim() || undefined })} />
                 </Field>
               ) : (
                 <Skills id={f.id} />
               )}
-              <Field label="Where (optional)">
+              <Field label={t("settings.stack.where")}>
                 <CommitInput className="field font-term text-[17px]" value={f.where ?? ""} placeholder={i === 0 ? "apps/web" : "apps/api"} onCommit={(v) => patch(i, { where: v.trim() || undefined })} />
               </Field>
               {f.id === "other" && (
                 <div className="col-span-3">
-                  <Field label="Docs URL">
-                    <CommitInput className="field font-term text-[17px]" value={f.docsUrl ?? ""} placeholder="https://remix.run/docs" onCommit={(v) => patch(i, { docsUrl: v.trim() || undefined })} />
+                  <Field label={t("settings.stack.docsUrl")}>
+                    <CommitInput className="field font-term text-[17px]" value={f.docsUrl ?? ""} placeholder={"https://remix.run/docs"} onCommit={(v) => patch(i, { docsUrl: v.trim() || undefined })} />
                   </Field>
                 </div>
               )}
@@ -127,23 +127,23 @@ function ToolRow({ category, label, hint, stack, save }: { category: StackCatego
         <div className="text-[12px] text-muted">{hint}</div>
       </div>
       <select className="field" value={choice?.id ?? ""} aria-label={label} onChange={(e) => set(e.target.value ? { id: e.target.value } : undefined)}>
-        <option value="">None</option>
-        {toolsIn(category).map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.name}
+        <option value="">{t("settings.stack.none")}</option>
+        {toolsIn(category).map((tool) => (
+          <option key={tool.id} value={tool.id}>
+            {tool.name}
           </option>
         ))}
-        <option value="other">Other…</option>
+        <option value="other">{t("settings.stack.otherEllipsis")}</option>
       </select>
       {choice?.id === "other" ? (
         <div className="grid grid-cols-2 gap-2">
-          <CommitInput className="field" value={choice.name ?? ""} placeholder="Tool name" onCommit={(v) => set({ ...choice, name: v.trim() || undefined })} />
-          <CommitInput className="field font-term text-[17px]" value={choice.docsUrl ?? ""} placeholder="Docs URL" onCommit={(v) => set({ ...choice, docsUrl: v.trim() || undefined })} />
+          <CommitInput className="field" value={choice.name ?? ""} placeholder={t("settings.stack.toolName")} onCommit={(v) => set({ ...choice, name: v.trim() || undefined })} />
+          <CommitInput className="field font-term text-[17px]" value={choice.docsUrl ?? ""} placeholder={t("settings.stack.docsUrl")} onCommit={(v) => set({ ...choice, docsUrl: v.trim() || undefined })} />
         </div>
       ) : choice ? (
         <Skills id={choice.id} />
       ) : (
-        <span className="text-[13px] text-muted">Not set</span>
+        <span className="text-[13px] text-muted">{t("settings.stack.notSet")}</span>
       )}
     </div>
   );
@@ -151,21 +151,21 @@ function ToolRow({ category, label, hint, stack, save }: { category: StackCatego
 
 /** What choosing this tool brings: skills and MCP. */
 function Skills({ id }: { id: string }) {
-  const t = stackTool(id);
-  if (!t) return null;
+  const tool = stackTool(id);
+  if (!tool) return null;
   return (
     <div className="flex flex-wrap items-center gap-1.5 pb-1 text-[12px]">
-      {t.skills.length ? (
-        t.skills.map((s) => (
+      {tool.skills.length ? (
+        tool.skills.map((s) => (
           <span key={s.source} className="chip font-term text-[14px]" title={s.skills.join(", ")}>
-            {s.skills.length} skill{s.skills.length === 1 ? "" : "s"} · {s.source}
+            {t(s.skills.length === 1 ? "skills.count.one" : "skills.count.other", { n: s.skills.length })} · {s.source}
           </span>
         ))
       ) : (
-        <span className="text-muted">No agent skills listed</span>
+        <span className="text-muted">{t("settings.stack.noSkills")}</span>
       )}
-      {t.mcp && (
-        <span className="chip font-term text-[14px]" title={t.mcp}>
+      {tool.mcp && (
+        <span className="chip font-term text-[14px]" title={tool.mcp}>
           MCP
         </span>
       )}
@@ -194,9 +194,10 @@ function Access({ stack, sandboxed }: { stack: StackConfig; sandboxed: string[] 
 
   return (
     <section>
-      <SectionTitle>Network access</SectionTitle>
+      <SectionTitle>{t("settings.stack.network")}</SectionTitle>
       <p className="mb-2 text-[13px] text-muted">
-        Sandboxes block most docs sites and APIs. Allow these for every sandboxed agent, or leave them: an agent that needs a site asks you first (<i>request_access</i>).
+        {t("settings.stack.networkIntro.before")}<i>{"request_access"}</i>
+        {t("settings.stack.networkIntro.after")}
       </p>
       <div className="border-[3px] border-ink bg-white">
         {domains.map((d) => {
@@ -216,17 +217,17 @@ function Access({ stack, sandboxed }: { stack: StackConfig; sandboxed: string[] 
               />
               <span className="font-term text-[17px]">{d.domain}</span>
               <span className="text-[12px] text-muted">{d.for.join(", ")}</span>
-              {done && <span className="ml-auto text-[12px] font-semibold" style={{ color: "#00a83a" }}>allowed</span>}
+              {done && <span className="ml-auto text-[12px] font-semibold" style={{ color: "#00a83a" }}>{t("settings.stack.allowed")}</span>}
             </label>
           );
         })}
       </div>
       <div className="mt-2 flex items-center gap-3">
         <button className="btn text-[13px]" disabled={!sandboxed.length || ![...selected].some((d) => missing.includes(d))} onClick={allow}>
-          Allow selected for {sandboxed.length} sandboxed agent{sandboxed.length === 1 ? "" : "s"}
+          {t(sandboxed.length === 1 ? "settings.stack.allowSelected.one" : "settings.stack.allowSelected.other", { n: sandboxed.length })}
         </button>
         <button className="text-[13px] underline" onClick={() => ui.openSettings("sandbox")}>
-          Per-agent rules
+          {t("settings.stack.perAgentRules")}
         </button>
       </div>
     </section>
@@ -238,9 +239,9 @@ function Keys({ stack }: { stack: StackConfig }) {
   if (!keys.length) return null;
   return (
     <section>
-      <SectionTitle>Keys the app needs</SectionTitle>
+      <SectionTitle>{t("settings.stack.keys")}</SectionTitle>
       <p className="mb-2 text-[13px] text-muted">
-        Put test keys in each agent's env file (Settings → Sandbox → Env file). HQ never asks for, stores or reads the values.
+        {t("settings.stack.keysNote")}
       </p>
       <div className="flex flex-wrap gap-1.5">
         {keys.map((k) => (

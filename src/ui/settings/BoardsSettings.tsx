@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../i18n";
 import type { BoardStatus } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 import { SectionTitle } from "../kit";
@@ -13,25 +14,25 @@ export function BoardsSettings() {
   return (
     <div className="flex flex-col gap-5">
       <section>
-        <SectionTitle>Boards · {boards.length}</SectionTitle>
+        <SectionTitle>{t("settings.boards.title", { n: boards.length })}</SectionTitle>
         <p className="mb-3 text-[14px] text-muted">
-          A project can have many boards: one per phase, or one per area. Agents pick work only from active boards. The lead tops up active boards when they run low.
+          {t("settings.boards.intro")}
         </p>
         <div className="flex flex-col gap-2">
           {boards.map((b) => {
-            const tasks = snap.tasks.filter((t) => t.boardId === b.id);
-            const done = tasks.filter((t) => t.status === "done").length;
+            const tasks = snap.tasks.filter((task) => task.boardId === b.id);
+            const done = tasks.filter((task) => task.status === "done").length;
             return (
               <div key={b.id} className="grid grid-cols-[60px_1fr_140px_120px] items-center gap-2.5 border-[3px] border-ink bg-white px-2.5 py-2">
                 <span className="font-term text-[19px] text-muted">{b.id}</span>
                 <CommitInput className="field" value={b.title} onCommit={(v) => v.trim() && officeActions.updateBoard(b.id, { title: v.trim() })} />
-                <select className="field" value={b.status} onChange={(e) => officeActions.updateBoard(b.id, { status: e.target.value as BoardStatus })} aria-label={`${b.title} status`}>
-                  <option value="active">Active</option>
-                  <option value="planned">Planned</option>
-                  <option value="done">Done</option>
+                <select className="field" value={b.status} onChange={(e) => officeActions.updateBoard(b.id, { status: e.target.value as BoardStatus })} aria-label={t("settings.boards.statusLabel", { title: b.title })}>
+                  <option value="active">{t("settings.boards.active")}</option>
+                  <option value="planned">{t("settings.boards.planned")}</option>
+                  <option value="done">{t("settings.boards.done")}</option>
                 </select>
                 <span className="text-right font-term text-[17px] text-muted">
-                  {done}/{tasks.length} done
+                  {t("settings.boards.progress", { done, total: tasks.length })}
                 </span>
               </div>
             );
@@ -48,11 +49,11 @@ export function BoardsSettings() {
         }}
       >
         <label className="flex flex-1 flex-col gap-1">
-          <span className="text-[14px] font-semibold">New board</span>
-          <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Phase 7 — Mobile" />
+          <span className="text-[14px] font-semibold">{t("settings.boards.newBoard")}</span>
+          <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("settings.boards.newPlaceholder")} />
         </label>
         <button className="btn" type="submit" disabled={!title.trim()}>
-          Create
+          {t("settings.boards.create")}
         </button>
       </form>
     </div>

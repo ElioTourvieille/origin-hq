@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../i18n";
 import { SERVICE_KEYS, type BasePolicy, type SbxRule } from "../../data/types";
 import { officeActions, useOffice } from "../../store/office";
 import { Dot, Field, SectionTitle } from "../kit";
@@ -6,13 +7,13 @@ import { ChipList, CommitInput, isDomain } from "./controls";
 import { ResourcesSection } from "./ResourcesSection";
 
 const BASE: Record<BasePolicy, string> = {
-  "allow-all": "Allow all — every outbound connection is allowed",
-  balanced: "Balanced — blocked by default; AI services, package registries and common dev sites allowed",
-  "deny-all": "Deny all — everything blocked unless a rule allows it",
-  unknown: "Unknown — sbx didn't say",
+  "allow-all": t("settings.sandbox.base.allow-all"),
+  balanced: t("settings.sandbox.base.balanced"),
+  "deny-all": t("settings.sandbox.base.deny-all"),
+  unknown: t("settings.sandbox.base.unknown"),
 };
 
-const SOURCE: Record<SbxRule["source"], string> = { hq: "HQ", kit: "agent kit", org: "your org", cli: "sbx CLI" };
+const SOURCE: Record<SbxRule["source"], string> = { hq: "HQ", kit: t("settings.sandbox.source.kit"), org: t("settings.sandbox.source.org"), cli: t("settings.sandbox.source.cli") };
 
 /** Add / remove service keys for one scope (an agent's sandbox, or every sandbox). */
 function KeyEditor({ keys, onSet, onRemove, disabled }: { keys: string[]; onSet: (service: string, value: string) => void; onRemove: (s: string) => void; disabled?: string }) {
@@ -21,11 +22,11 @@ function KeyEditor({ keys, onSet, onRemove, disabled }: { keys: string[]; onSet:
   return (
     <div>
       <ul className="mb-2 flex flex-wrap gap-1.5">
-        {keys.length === 0 && <li className="text-[13px] text-muted">None</li>}
+        {keys.length === 0 && <li className="text-[13px] text-muted">{t("settings.sandbox.noKeys")}</li>}
         {keys.map((k) => (
           <li key={k} className="chip font-term text-[15px]">
             {k} <span className="text-muted">••••</span>
-            <button className="ml-1 text-[12px]" aria-label={`Remove ${k} key`} onClick={() => window.confirm(`Remove the ${k} key from sbx?`) && onRemove(k)}>
+            <button className="ml-1 text-[12px]" aria-label={t("settings.sandbox.removeKey", { key: k })} onClick={() => window.confirm(t("settings.sandbox.removeKeyConfirm", { key: k })) && onRemove(k)}>
               ✕
             </button>
           </li>
@@ -43,18 +44,18 @@ function KeyEditor({ keys, onSet, onRemove, disabled }: { keys: string[]; onSet:
             setValue("");
           }}
         >
-          <Field label="Service">
+          <Field label={t("settings.sandbox.service")}>
             <select className="field" value={service} onChange={(e) => setService(e.target.value)}>
               {SERVICE_KEYS.map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>
           </Field>
-          <Field label="Key / token">
+          <Field label={t("settings.sandbox.keyToken")}>
             <input className="field" type="password" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} />
           </Field>
           <button className="btn" type="submit" disabled={!value}>
-            Store
+            {t("settings.sandbox.store")}
           </button>
         </form>
       )}
@@ -89,51 +90,51 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
             <Dot color={a.color} size={8} /> {a.name}
           </button>
         ))}
-        <button className="btn ml-auto text-[13px]" onClick={() => officeActions.refreshSbx()} title="Read rules, keys and proxy from sbx again">
-          Refresh from sbx
+        <button className="btn ml-auto text-[13px]" onClick={() => officeActions.refreshSbx()} title={t("settings.sandbox.refreshHint")}>
+          {t("settings.sandbox.refresh")}
         </button>
       </div>
 
       {agent.mode === "local" && (
         <p className="border-[3px] border-orange bg-[#fff1d6] px-3 py-2 text-[14px]">
-          {agent.name} runs in Local mode, so sandbox settings don't apply until it's switched back to Sandbox. The env file still applies.
+          {t("settings.sandbox.localWarning", { name: agent.name })}
         </p>
       )}
 
-      <h3 className="-mb-2 text-[18px] font-bold">This agent</h3>
+      <h3 className="-mb-2 text-[18px] font-bold">{t("settings.sandbox.thisAgent")}</h3>
 
       <ResourcesSection agent={agent} status={status} team={snap.config.team} machine={snap.setup.machine} />
 
       <section className="border-[3px] border-ink bg-white p-3">
         <div className="flex items-center justify-between">
-          <SectionTitle>Network for {agent.name}'s sandbox</SectionTitle>
-          <button className="btn mb-2 px-2 text-[12px]" onClick={copyToAll} title="Copy these allowed and blocked domains to every agent">
-            Copy to all agents
+          <SectionTitle>{t("settings.sandbox.networkTitle", { name: agent.name })}</SectionTitle>
+          <button className="btn mb-2 px-2 text-[12px]" onClick={copyToAll} title={t("settings.sandbox.copyAllHint")}>
+            {t("settings.sandbox.copyAll")}
           </button>
         </div>
         <p className="mb-3 text-[13px] text-muted">
-          On top of the machine's base policy ({sbx.basePolicy}). Blocked wins over allowed. Applied with{" "}
-          <code className="font-term text-[15px]">sbx policy allow/deny network --sandbox</code>.
+          {t("settings.sandbox.networkIntro", { policy: sbx.basePolicy })}{" "}
+          <code className="font-term text-[15px]">{"sbx policy allow/deny network --sandbox"}</code>.
         </p>
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Allowed domains">
-            <ChipList items={sb.allow} onChange={(allow) => update({ allow })} placeholder="registry.npmjs.org" validate={isDomain} />
+          <Field label={t("settings.sandbox.allowed")}>
+            <ChipList items={sb.allow} onChange={(allow) => update({ allow })} placeholder={"registry.npmjs.org"} validate={isDomain} />
           </Field>
-          <Field label="Blocked domains">
-            <ChipList items={sb.deny} onChange={(deny) => update({ deny })} placeholder="*.googleapis.com" validate={isDomain} />
+          <Field label={t("settings.sandbox.blocked")}>
+            <ChipList items={sb.deny} onChange={(deny) => update({ deny })} placeholder={"*.googleapis.com"} validate={isDomain} />
           </Field>
         </div>
         {state?.syncError && <p className="mt-2 border-2 border-red bg-[#ffe1ea] px-2 py-1 text-[13px] text-red">sbx: {state.syncError}</p>}
         <div className="mt-3">
-          <div className="mb-1 text-[13px] font-semibold">Rules in effect {live ? "(read from sbx)" : "(demo)"}</div>
+          <div className="mb-1 text-[13px] font-semibold">{live ? t("settings.sandbox.rulesLive") : t("settings.sandbox.rulesDemo")}</div>
           {!sandboxExists ? (
-            <p className="text-[12px] text-muted">{agent.name}'s sandbox doesn't exist yet. The rules above are applied when it's created on first Start.</p>
+            <p className="text-[12px] text-muted">{t("settings.sandbox.noSandboxYet", { name: agent.name })}</p>
           ) : (
             <ul className="flex flex-wrap gap-1.5">
-              {state?.rules.length === 0 && <li className="text-[12px] text-muted">No sandbox-specific rules.</li>}
+              {state?.rules.length === 0 && <li className="text-[12px] text-muted">{t("settings.sandbox.noRules")}</li>}
               {state?.rules.map((r) =>
                 r.resources.map((res) => (
-                  <li key={`${r.id}-${res}`} className="chip font-term text-[14px]" style={{ ["--c" as string]: r.decision === "allow" ? "#c8f5d2" : "#ffd0dc" }} title={`${r.decision} · added by ${SOURCE[r.source]}`}>
+                  <li key={`${r.id}-${res}`} className="chip font-term text-[14px]" style={{ ["--c" as string]: r.decision === "allow" ? "#c8f5d2" : "#ffd0dc" }} title={t("settings.sandbox.ruleTitle", { decision: r.decision === "allow" ? t("settings.sandbox.ruleAllow") : t("settings.sandbox.ruleDeny"), source: SOURCE[r.source] })}>
                     {r.decision === "allow" ? "✓" : "✗"} {res} <span className="text-[11px] text-muted">{SOURCE[r.source]}</span>
                   </li>
                 )),
@@ -144,46 +145,46 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
       </section>
 
       <section className="border-[3px] border-ink bg-white p-3">
-        <SectionTitle>Service keys for {agent.name} only</SectionTitle>
+        <SectionTitle>{t("settings.sandbox.keysOnly", { name: agent.name })}</SectionTitle>
         <p className="mb-2 text-[13px] text-muted">
-          The host proxy adds these to {agent.name}'s requests, so the key never enters the VM. HQ passes the value straight to{" "}
-          <code className="font-term text-[15px]">sbx secret set</code> and never stores it.
+          {t("settings.sandbox.keysOnlyIntro.before", { name: agent.name })}{" "}
+          <code className="font-term text-[15px]">{"sbx secret set"}</code> {t("settings.sandbox.keysOnlyIntro.after")}
         </p>
         <KeyEditor
           keys={state?.keys ?? []}
-          disabled={sandboxExists ? undefined : `Start ${agent.name} once to add keys only for this sandbox. Keys for every sandbox are under This machine.`}
+          disabled={sandboxExists ? undefined : t("settings.sandbox.keysDisabled", { name: agent.name })}
           onSet={(service, value) => officeActions.setSecret(agent.id, service, value)}
           onRemove={(service) => officeActions.removeSecret(agent.id, service)}
         />
       </section>
 
       <section className="border-[3px] border-ink bg-white p-3">
-        <SectionTitle>App variables (env file)</SectionTitle>
+        <SectionTitle>{t("settings.sandbox.envTitle")}</SectionTitle>
         <p className="mb-2 text-[13px] text-muted">
-          For values your app needs to run and test (DATABASE_URL, STRIPE_KEY…). One <code className="font-term text-[15px]">KEY=value</code> per line. HQ never reads or commits this file. When the agent starts, the values become
-          environment variables in its session and in its Shell tab — not a .env file in the project. Restart the agent after editing.
+          {t("settings.sandbox.envIntro.before")} <code className="font-term text-[15px]">{"KEY=value"}</code> {t("settings.sandbox.envIntro.after")}
         </p>
         <div className="flex items-center gap-2">
           <code className="min-w-0 flex-1 truncate border-2 border-ink bg-cream px-2 py-0.5 font-term text-[16px]" title={state?.envFile.path}>
             {state?.envFile.path ?? "—"}
           </code>
           <button className="btn text-[13px]" onClick={() => officeActions.openEnvFile(agent.id)}>
-            {state?.envFile.exists ? "Open" : "Create & open"}
+            {state?.envFile.exists ? t("settings.sandbox.open") : t("settings.sandbox.createOpen")}
           </button>
         </div>
-        <p className="mt-2 text-[12px] font-semibold text-[#a35d00]">⚠ Unlike service keys, these values do enter the VM. Use test or development credentials. Restart the agent after editing.</p>
+        <p className="mt-2 text-[12px] font-semibold text-[#a35d00]">{t("settings.sandbox.envWarning")}</p>
       </section>
 
-      <h3 className="-mb-2 mt-2 text-[18px] font-bold">This machine — all sandboxes</h3>
-      <p className="-mt-3 text-[13px] text-muted">These are sbx's machine-wide settings. They affect every sandbox on this machine, including ones HQ didn't create.</p>
+      <h3 className="-mb-2 mt-2 text-[18px] font-bold">{t("settings.sandbox.machine")}</h3>
+      <p className="-mt-3 text-[13px] text-muted">{t("settings.sandbox.machineNote")}</p>
 
       <section className="border-[3px] border-ink bg-white p-3">
-        <SectionTitle>Base network policy</SectionTitle>
+        <SectionTitle>{t("settings.sandbox.basePolicy")}</SectionTitle>
         <p className="text-[15px]">{BASE[sbx.basePolicy]}</p>
         <p className="mt-1 text-[12px] text-muted">
-          Set once with <code className="font-term text-[14px]">sbx policy init</code>. Changing it means <code className="font-term text-[14px]">sbx policy reset</code>, which deletes every rule on this
-          machine, so HQ doesn't do it. HQ always allows <code className="font-term text-[14px]">localhost:{port}</code> and{" "}
-          <code className="font-term text-[14px]">host.docker.internal:{port}</code> so agents can reach it.{" "}
+          {t("settings.sandbox.baseNote.set")} <code className="font-term text-[14px]">{"sbx policy init"}</code>
+          {t("settings.sandbox.baseNote.change")} <code className="font-term text-[14px]">{"sbx policy reset"}</code>
+          {t("settings.sandbox.baseNote.consequence")} <code className="font-term text-[14px]">localhost:{port}</code> {t("settings.sandbox.baseNote.and")}{" "}
+          <code className="font-term text-[14px]">host.docker.internal:{port}</code> {t("settings.sandbox.baseNote.reach")}{" "}
           <a className="underline" href="https://docs.docker.com/ai/sandboxes/security/" target="_blank" rel="noreferrer">
             Docs ↗
           </a>
@@ -191,14 +192,14 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
       </section>
 
       <section className="border-[3px] border-ink bg-white p-3">
-        <SectionTitle>Upstream proxy</SectionTitle>
-        <Field label="Proxy URL" hint="Optional. All sandbox traffic goes through this proxy. Leave empty for none.">
-          <CommitInput className="field font-term text-[17px]" value={sbx.proxy ?? ""} placeholder="http://proxy.internal:3128" onCommit={(v) => officeActions.setProxy(v.trim() || null)} />
+        <SectionTitle>{t("settings.sandbox.upstreamProxy")}</SectionTitle>
+        <Field label={t("settings.sandbox.proxyUrl")} hint={t("settings.sandbox.proxyHint")}>
+          <CommitInput className="field font-term text-[17px]" value={sbx.proxy ?? ""} placeholder={"http://proxy.internal:3128"} onCommit={(v) => officeActions.setProxy(v.trim() || null)} />
         </Field>
       </section>
 
       <section className="border-[3px] border-ink bg-white p-3">
-        <SectionTitle>Service keys for every sandbox</SectionTitle>
+        <SectionTitle>{t("settings.sandbox.keysAll")}</SectionTitle>
         <KeyEditor keys={sbx.globalKeys} onSet={(service, value) => officeActions.setSecret(null, service, value)} onRemove={(service) => officeActions.removeSecret(null, service)} />
       </section>
     </div>

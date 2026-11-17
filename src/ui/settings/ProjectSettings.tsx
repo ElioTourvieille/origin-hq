@@ -1,16 +1,23 @@
 import { useState } from "react";
+import { t } from "../../i18n";
 import { DEFAULT_OFFICE_NAME, OFFICE_NAME_MAX } from "../../data/names";
 import { FONT_STYLES, savedFont, setFont, type FontStyle } from "../../theme/fonts";
 import { officeActions, useOffice } from "../../store/office";
 import { Field, SectionTitle } from "../kit";
 import { CommitInput, Toggle } from "./controls";
 
+const FONT_TEXT = {
+  pixel: [t("settings.project.font.pixel"), t("settings.project.font.pixelHint")],
+  clean: [t("settings.project.font.clean"), t("settings.project.font.cleanHint")],
+  mono: [t("settings.project.font.mono"), t("settings.project.font.monoHint")],
+} as const satisfies Record<FontStyle, readonly [string, string]>;
+
 function FontPicker() {
   const [font, setCurrent] = useState(savedFont);
   return (
     <section className="border-[3px] border-ink bg-white p-3">
-      <SectionTitle>Font</SectionTitle>
-      <Field label="Font style" hint="For panels, drawers, settings and agent terminals. The office stays pixel. Saved in this browser only.">
+      <SectionTitle>{t("settings.project.fontTitle")}</SectionTitle>
+      <Field label={t("settings.project.fontLabel")} hint={t("settings.project.fontHint")}>
         <select
           className="field w-[320px]"
           value={font}
@@ -22,7 +29,7 @@ function FontPicker() {
         >
           {FONT_STYLES.map((f) => (
             <option key={f.id} value={f.id}>
-              {f.label} · {f.hint}
+              {FONT_TEXT[f.id][0]} · {FONT_TEXT[f.id][1]}
             </option>
           ))}
         </select>
@@ -39,12 +46,12 @@ export function ProjectSettings() {
       <FontPicker />
       <section className="grid grid-cols-2 gap-3 border-[3px] border-ink bg-white p-3">
         <div className="col-span-2">
-          <SectionTitle>Project</SectionTitle>
+          <SectionTitle>{t("settings.project.title")}</SectionTitle>
         </div>
-        <Field label="Name">
+        <Field label={t("settings.project.name")}>
           <CommitInput className="field" value={project.name} onCommit={(v) => v.trim() && officeActions.updateProject({ name: v.trim() })} />
         </Field>
-        <Field label="Office name" hint={`The sign on the office wall. Up to ${OFFICE_NAME_MAX} characters; letters and numbers read best.`}>
+        <Field label={t("settings.project.officeName")} hint={t("settings.project.officeNameHint", { max: OFFICE_NAME_MAX })}>
           <CommitInput
             className="field"
             maxLength={OFFICE_NAME_MAX}
@@ -53,13 +60,13 @@ export function ProjectSettings() {
             onCommit={(v) => officeActions.updateProject({ officeName: v.trim() })}
           />
         </Field>
-        <Field label="GitHub repo" hint="owner/name. HQ only reads PRs, checks and comments.">
+        <Field label={t("settings.project.repo")} hint={t("settings.project.repoHint")}>
           <CommitInput className="field font-term text-[17px]" value={project.repo} onCommit={(v) => v.trim() && officeActions.updateProject({ repo: v.trim() })} />
         </Field>
-        <Field label="Local path">
+        <Field label={t("settings.project.localPath")}>
           <CommitInput className="field font-term text-[17px]" value={project.path} onCommit={(v) => v.trim() && officeActions.updateProject({ path: v.trim() })} />
         </Field>
-        <Field label="HQ port" hint="Sandboxes reach HQ at host.docker.internal on this port.">
+        <Field label={t("settings.project.port")} hint={t("settings.project.portHint")}>
           <CommitInput
             className="field font-term text-[17px]"
             value={String(project.hqPort)}
@@ -71,18 +78,18 @@ export function ProjectSettings() {
         </Field>
       </section>
       <section>
-        <SectionTitle>Plan</SectionTitle>
-        <Toggle checked={!!project.exportPlan} onChange={(v) => officeActions.updateProject({ exportPlan: v })} label="Export plan to docs/plan.md" />
+        <SectionTitle>{t("settings.project.plan")}</SectionTitle>
+        <Toggle checked={!!project.exportPlan} onChange={(v) => officeActions.updateProject({ exportPlan: v })} label={t("settings.project.exportPlan")} />
         <p className="mt-1 text-[13px] text-muted">
-          HQ keeps the plan in .originhq/plan.json. With this on, it also writes a readable copy to docs/plan.md every time the plan changes, so you can commit it or read it on GitHub. Edits to that file are overwritten.
+          {t("settings.project.planNote")}
         </p>
       </section>
       <section className="text-[13px] text-muted">
-        <SectionTitle>Security</SectionTitle>
+        <SectionTitle>{t("settings.project.security")}</SectionTitle>
         <ul className="list-disc pl-5">
-          <li>HQ binds 127.0.0.1 only.</li>
-          <li>A random token is created on every start. The browser, hooks and the Team MCP must send it.</li>
-          <li>HQ never reads .env files. Sandboxes get keys from Docker's secret store.</li>
+          <li>{t("settings.project.securityBind")}</li>
+          <li>{t("settings.project.securityToken")}</li>
+          <li>{t("settings.project.securityEnv")}</li>
         </ul>
       </section>
     </div>

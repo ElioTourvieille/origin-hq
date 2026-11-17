@@ -7,6 +7,7 @@ import type { ConnectionStatus, DataPreset, OfficeDataSource, OfficeEvent, SimSp
 import { createWsSource } from "../data/ws/wsSource";
 import type { StackConfig } from "../data/stack";
 import type { AccessDecision, NewMcpServer, AgentConfig, AgentStatus, OfficeSnapshot, RemoveAgentOptions, SetupCheckId, WelcomeInput, WorkspaceInfo } from "../data/types";
+import { t } from "../i18n";
 import { appendTerminal, clearTerminals } from "./terminal";
 
 export interface LoggedEvent {
@@ -228,11 +229,11 @@ export const reviewToolLabel = {
   coderabbit: "CodeRabbit",
   greptile: "Greptile",
   copilot: "Copilot",
-  human: "Human review",
-  custom: "Custom check",
+  human: t("settings.workflow.reviewTool.human"),
+  custom: t("settings.workflow.reviewTool.custom"),
 } as const;
 
-export const deployToolLabel = { instacloud: "InstaCloud", vercel: "Vercel", custom: "Custom deploy" } as const;
+export const deployToolLabel = { instacloud: "InstaCloud", vercel: "Vercel", custom: t("settings.workflow.deployTool.custom") } as const;
 
 /** Everything waiting on the user: open action items, agents asking in the terminal, access requests, blocked requests, PRs ready to merge. */
 export function selectAttention(snap: OfficeSnapshot | null) {
