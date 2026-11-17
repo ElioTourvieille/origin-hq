@@ -22,13 +22,7 @@ Les agents font tourner **Claude Code** ou **Codex**. Tout s'exécute sur ta mac
 
 ## Démarrage rapide
 
-Depuis un dépôt git qui a un remote GitHub :
-
-```bash
-npx @origin-studio/origin-hq@latest
-```
-
-Origin HQ est distribué en interne via GitHub Packages. Avant le premier lancement, configure le registre et connecte-toi une fois :
+Depuis un dépôt git qui a un remote GitHub. Origin HQ est distribué en interne via GitHub Packages : avant le premier lancement, configure le registre et connecte-toi une fois.
 
 ```bash
 npm config set @origin-studio:registry https://npm.pkg.github.com
@@ -37,11 +31,19 @@ npm login --scope=@origin-studio --registry=https://npm.pkg.github.com
 
 Pour `npm login`, utilise ton identifiant GitHub comme nom d'utilisateur et, comme mot de passe, un [token personnel](https://github.com/settings/tokens) (classic) avec le scope `read:packages`. Tu dois aussi avoir accès à l'organisation GitHub origin-studio.
 
+Puis lance HQ :
+
+```bash
+npx @origin-studio/origin-hq@latest
+```
+
 HQ s'ouvre dans ton navigateur et te guide pour la suite :
 
 1. **Bienvenue :** nomme le projet et choisis un lead et des workers (Claude Code ou Codex pour chacun).
 2. **Liste de vérification :** tout ce qui manque sur ta machine est listé avec la commande pour le corriger.
 3. **Démarrer l'équipe** dans la barre du haut, puis écris au lead, par exemple : *« Planifie deux petites tâches pour Dwight et assigne-lui la première. »*
+
+**Skills Origin :** le préréglage Origin Studio vient du dépôt privé `origin-studio/origin-hq-skills`. Il faut que git puisse accéder à GitHub sur la machine qui lance HQ (`gh auth setup-git`, avec un accès à l'organisation). Si l'installation échoue, les autres skills s'installent quand même, et l'onglet **Skills** des réglages permet de retirer le préréglage.
 
 **Première fois ?** Le [guide de prise en main](docs/getting-started.md) t'emmène d'une machine vierge à une équipe opérationnelle en 15 minutes environ, sur macOS, Linux et Windows.
 
@@ -62,7 +64,7 @@ origin-hq --repo <path>   le dépôt à gérer (par défaut : le dossier courant
           --version, --help
 ```
 
-Tu l'utilises souvent ? `npm install -g @origin-studio/origin-hq`, puis lance `origin-hq` dans n'importe quel dépôt.
+Tu l'utilises souvent ? `npm install -g @origin-studio/origin-hq` (il faut la même configuration du registre et le même `npm login`), puis lance `origin-hq` dans n'importe quel dépôt.
 
 ## Prérequis
 

@@ -25,11 +25,11 @@ changement de design ou de polices (reporté, voir « Plus tard »).
   `src/data/**`, `src/store/ui.ts`, `src/office/OfficeCanvas.tsx`, `src/theme/fonts.ts`.
 - Attention aux identifiants techniques liés au nom (dossier home du projet dans `server/paths.ts`,
   session tmux, nom des sandboxes) : le renommage doit rester cohérent partout.
-- Logo : fourni (`Logo_minimaliste_Origin_HQ.png`, icône maison bleue + « Origin HQ »). Le mot « Origin » y est
-  blanc sur fond blanc : le fichier est prévu pour fond sombre et le fond n'est pas transparent.
-  Décision : on utilise **l'icône seule** (recadrée) pour le favicon, la barre du haut et le README, et on
-  affiche le nom « Origin HQ » en texte avec la police actuelle. Une version SVG ou PNG transparente du logo
-  complet pourra remplacer ce montage plus tard.
+- Logo : fourni (`Logo_minimaliste_Origin_HQ.png`). C'est un PNG RGBA à fond transparent dont le mot « Origin »
+  est écrit en blanc : il est invisible sur fond blanc. Décision : on utilise **l'icône seule**
+  (`public/logo-icon.png`) pour le favicon, la barre du haut et le README, et on affiche le nom « Origin HQ »
+  en texte avec la police actuelle. Un logo complet sur fond sombre (ou une version qui reste lisible sur
+  fond clair) pourra être fourni plus tard.
 
 ## 2. Français
 

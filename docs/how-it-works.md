@@ -58,7 +58,7 @@ Choisis l'outil de revue dans Réglages → Workflow : CodeRabbit, Greptile, Cop
 Chaque agent en mode Sandbox tourne dans sa propre [Docker Sandbox](https://docs.docker.com/ai/sandboxes/), une petite VM avec sa propre copie du dépôt. Elle ne peut pas joindre le reste de ta machine.
 
 - **Politique réseau.** Tu en choisis une à l'installation de Docker Sandboxes. **Balanced** est recommandée : les services d'IA, les registres de paquets et GitHub sont autorisés, tout le reste est bloqué. HQ ne la modifie jamais ; il ajoute seulement la règle qui permet aux sandboxes de joindre HQ.
-- **Quand un agent a besoin d'un site** (la doc d'un outil ou une API), il le demande avec l'outil `request_access` au lieu de contourner le blocage. Sa carte devient rouge et son panneau affiche **Autoriser pour {agent} / Autoriser pour tout le monde / Refuser**.
+- **Quand un agent a besoin d'un site** (la doc d'un outil ou une API), il le demande avec l'outil `request_access` au lieu de contourner le blocage. Sa carte devient rouge et son panneau affiche **Autoriser pour cet agent / Autoriser pour tout le monde / Refuser**.
 - **Les requêtes bloquées** dont l'agent n'a pas parlé sont listées aussi : la carte de l'agent affiche « N bloquées », et son panneau les liste avec **Autoriser / Ignorer**.
 - **Autoriser un site** ajoute une règle pour cette sandbox uniquement. Ta politique de base n'est jamais touchée, et HQ ne supprime que les règles qu'il a ajoutées.
 - **Le CPU et la mémoire** se règlent dans Réglages → Sandbox. Une sandbox reçoit sa taille à sa création : après un changement, clique sur **Recréer la sandbox**. Arrêter puis Démarrer garde l'ancienne taille. Recréer conserve le dossier et le code de l'agent, mais efface tout ce qui était installé dans la sandbox.
@@ -92,6 +92,12 @@ Facultatif. Dans Réglages → Stack (ou pendant l'accueil), choisis ce que le p
 - Un clic autorise les sites de docs et d'API de chaque outil pour toutes les sandboxes.
 
 Si tu la sautes, rien ne change.
+
+## Skills et langue des agents
+
+L'onglet **Réglages → Skills** liste les sources de skills du projet : le préréglage Origin Studio (dépôt privé `origin-studio/origin-hq-skills`) et toute source GitHub `owner/repo` que tu ajoutes avec les noms de skills voulus. Tu peux retirer une source ou remettre le préréglage. Les skills sont installés au prochain démarrage de chaque agent ; si une source échoue, les autres sont installées quand même.
+
+Dans **Réglages → Projet**, **Langue des agents** demande aux agents d'écrire en français leurs messages, leurs commits et leurs PR (le code et les noms de branches restent en anglais). Une config existante sans ce réglage ne reçoit aucune consigne de français tant que tu n'as pas activé l'option.
 
 ## Serveurs MCP
 
@@ -127,7 +133,7 @@ HQ ne stocke jamais les valeurs des clés et ne lit jamais tes fichiers d'env.
 
 | Fichier | Quoi | À commiter ? |
 | --- | --- | --- |
-| `.originhq/config.json` (dans ton dépôt) | Équipe, workflow, stack, nom du bureau | Oui, pour que ton équipe le partage |
+| `.originhq/config.json` (dans ton dépôt) | Équipe, workflow, stack, skills, langue des agents, nom du bureau | Oui, pour que ton équipe le partage |
 | `.originhq/plan.json` (dans ton dépôt) | Tableaux et tâches | Oui |
 | `docs/plan.md` (dans ton dépôt) | Une copie lisible du plan, si **Réglages → Projet → Exporter le plan** est activé | Oui |
 | `~/.originhq/<project>/` | Dossiers des agents, variables d'app, éléments à traiter et enregistrements propres à HQ | Non, c'est hors de ton dépôt, sur ta machine uniquement |

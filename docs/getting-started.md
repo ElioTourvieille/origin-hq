@@ -120,6 +120,7 @@ npx @origin-studio/origin-hq@latest
 `@latest` évite que npx réutilise une ancienne version gardée en cache. HQ ouvre ton navigateur. Sinon, ouvre le lien `http://127.0.0.1:7420/?token=…` affiché dans le terminal.
 
 - **Bienvenue :** nomme le projet, choisis un lead et des workers (Claude Code ou Codex pour chacun) et un outil de revue. Tu peux aussi choisir ta stack (frameworks, authentification, paiement, base de données, analytics, sécurité) : les agents reçoivent alors les skills d'agent de ces outils et savent ce que le projet utilise. Cela est enregistré dans `.originhq/config.json` dans ton dépôt.
+- **Skills Origin :** le préréglage Origin Studio vient du dépôt privé `origin-studio/origin-hq-skills`. Git doit pouvoir accéder à GitHub sur ta machine (`gh auth setup-git`, avec un accès à l'organisation). Si l'installation échoue, les autres skills s'installent quand même, et l'onglet **Skills** des réglages permet de retirer le préréglage.
 - **Liste de vérification :** tout ce qui manque encore s'affiche ici avec un bouton **Copier** et, pour les commandes sans risque, **Lancer dans le terminal**. Clique sur **Revérifier** après avoir corrigé quelque chose.
 
 Laisse le terminal ouvert pendant que tu travailles. Sur macOS et Linux, les agents continuent de tourner même si tu fermes HQ ; sous Windows, ils s'arrêtent avec lui (voir [Windows](how-it-works.md#windows)).
@@ -136,7 +137,7 @@ Un agent avec un badge rouge **Attend une réponse** t'attend. Clique dessus et 
 
 Pour donner des serveurs MCP aux agents (Supabase, Stripe, le tien…), va dans **Réglages → MCP** : ajoute le serveur, connecte-toi s'il le demande, et coche les agents qui doivent l'avoir.
 
-Quand un agent a besoin d'un site que sa sandbox bloque (la doc d'un outil, une API), il demande au lieu de deviner : son panneau affiche le domaine et la raison, avec **Autoriser pour {agent} / Autoriser pour tout le monde / Refuser**. Pour autoriser d'avance les docs de ta stack, va dans **Réglages → Stack → Accès réseau**.
+Quand un agent a besoin d'un site que sa sandbox bloque (la doc d'un outil, une API), il demande au lieu de deviner : son panneau affiche le domaine et la raison, avec **Autoriser pour cet agent / Autoriser pour tout le monde / Refuser**. Pour autoriser d'avance les docs de ta stack, va dans **Réglages → Stack → Accès réseau**.
 
 ## Un problème ?
 
