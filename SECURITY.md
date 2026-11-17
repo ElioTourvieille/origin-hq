@@ -4,7 +4,7 @@
 
 Merci de **ne pas** signaler de problème de sécurité dans des issues, des pull requests ou des discussions publiques.
 
-Signale-le en privé via GitHub : **[Signaler une vulnérabilité](https://github.com/origin-studio/origin-hq/security/advisories/new)** (onglet **Security** du dépôt). Seuls les mainteneurs voient ton signalement.
+Signale-le en privé via GitHub : **[Signaler une vulnérabilité](https://github.com/ElioTourvieille/origin-hq/security/advisories/new)** (onglet **Security** du dépôt). Seuls les mainteneurs voient ton signalement.
 
 Indique ce que tu as trouvé, les étapes pour le reproduire, ainsi que les versions de HQ, de Docker Sandboxes (`sbx version`) et de ton système d'exploitation.
 
@@ -23,4 +23,4 @@ Les bugs de Docker Sandboxes lui-même doivent aussi être signalés à Docker. 
 
 ## Versions prises en charge
 
-Seule la dernière version publiée sur GitHub Packages reçoit les correctifs de sécurité. Mets à jour avec `npx @origin-studio/origin-hq@latest`.
+Seule la dernière version publiée sur GitHub Packages reçoit les correctifs de sécurité. Mets à jour avec `npx @eliotourvieille/origin-hq@latest`.

@@ -6,7 +6,7 @@ Ce guide t'emmène d'une machine vierge à une équipe d'agents IA qui travaille
 
 - Un Mac (Apple silicon, macOS 14+), un Linux (Ubuntu 24.04+) ou un PC Windows 11.
 - Un compte [Docker](https://app.docker.com/signup) (gratuit) pour Docker Sandboxes.
-- Un compte [GitHub](https://github.com/signup) avec accès à l'organisation origin-studio, et un dépôt pour ton projet.
+- Un compte [GitHub](https://github.com/signup) avec accès au dépôt ElioTourvieille/origin-hq, et un dépôt pour ton projet.
 - Un compte Claude (Pro, Max ou API) ou ChatGPT pour les agents eux-mêmes.
 
 HQ vérifie tout ce qui suit au démarrage et affiche une **liste de vérification** avec la commande exacte pour chaque élément manquant : tu peux donc aussi passer directement à l'[étape 6](#6-lancer-hq) et suivre la liste.
@@ -107,20 +107,20 @@ Astuce : ajoute un court `plan.md` (stack, fonctionnalités, phases) et pousse-l
 Origin HQ est distribué en interne via GitHub Packages. Une seule fois, configure le registre et connecte-toi (nom d'utilisateur : ton identifiant GitHub ; mot de passe : un token personnel avec le scope `read:packages`) :
 
 ```bash
-npm config set @origin-studio:registry https://npm.pkg.github.com
-npm login --scope=@origin-studio --registry=https://npm.pkg.github.com
+npm config set @eliotourvieille:registry https://npm.pkg.github.com
+npm login --scope=@eliotourvieille --registry=https://npm.pkg.github.com
 ```
 
 Depuis le dossier de ton projet :
 
 ```bash
-npx @origin-studio/origin-hq@latest
+npx @eliotourvieille/origin-hq@latest
 ```
 
 `@latest` évite que npx réutilise une ancienne version gardée en cache. HQ ouvre ton navigateur. Sinon, ouvre le lien `http://127.0.0.1:7420/?token=…` affiché dans le terminal.
 
 - **Bienvenue :** nomme le projet, choisis un lead et des workers (Claude Code ou Codex pour chacun) et un outil de revue. Tu peux aussi choisir ta stack (frameworks, authentification, paiement, base de données, analytics, sécurité) : les agents reçoivent alors les skills d'agent de ces outils et savent ce que le projet utilise. Cela est enregistré dans `.originhq/config.json` dans ton dépôt.
-- **Skills Origin :** le préréglage Origin Studio vient du dépôt privé `origin-studio/origin-hq-skills`. Git doit pouvoir accéder à GitHub sur ta machine (`gh auth setup-git`, avec un accès à l'organisation). Si l'installation échoue, les autres skills s'installent quand même, et l'onglet **Skills** des réglages permet de retirer le préréglage.
+- **Skills Origin :** le préréglage Origin Studio vient du dépôt privé `ElioTourvieille/origin-hq-skills`. Git doit pouvoir accéder à GitHub sur ta machine (`gh auth setup-git`, avec un accès au compte propriétaire). Si l'installation échoue, les autres skills s'installent quand même, et l'onglet **Skills** des réglages permet de retirer le préréglage.
 - **Liste de vérification :** tout ce qui manque encore s'affiche ici avec un bouton **Copier** et, pour les commandes sans risque, **Lancer dans le terminal**. Clique sur **Revérifier** après avoir corrigé quelque chose.
 
 Laisse le terminal ouvert pendant que tu travailles. Sur macOS et Linux, les agents continuent de tourner même si tu fermes HQ ; sous Windows, ils s'arrêtent avec lui (voir [Windows](how-it-works.md#windows)).

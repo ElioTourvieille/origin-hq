@@ -54,7 +54,7 @@ try {
 } catch (e) {
   fail(`npm install failed:\n${e.stdout ?? ""}${e.stderr ?? ""}`);
 }
-const pkgRoot = join(app, "node_modules", "@origin-studio", "origin-hq");
+const pkgRoot = join(app, "node_modules", "@eliotourvieille", "origin-hq");
 const bin = join(pkgRoot, "bin", "origin-hq.mjs");
 step(`version ${sh(process.execPath, [bin, "--version"]).trim()}`);
 

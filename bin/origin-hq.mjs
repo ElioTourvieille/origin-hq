@@ -13,7 +13,7 @@ if (args.includes("--help") || args.includes("-h")) {
   console.log(`Origin HQ ${pkg.version} — a pixel office for your team of AI coding agents.
 
 Usage:
-  npx @origin-studio/origin-hq [options]          run inside a git repo
+  npx @eliotourvieille/origin-hq [options]          run inside a git repo
 
 Options:
   --repo <path>   the git repo to manage (default: current folder)
@@ -24,7 +24,7 @@ Options:
 
 Needs: Docker Sandboxes (sbx) or Claude Code/Codex, tmux, git, gh.
 HQ checks all of this on start and shows how to fix anything missing.
-Docs: ${pkg.homepage ?? "https://github.com/origin-studio/origin-hq"}`);
+Docs: ${pkg.homepage ?? "https://github.com/ElioTourvieille/origin-hq"}`);
   process.exit(0);
 }
 
@@ -36,7 +36,7 @@ if (major < 20) {
 
 // Check option values here so a typo gets a clear message instead of a silent default.
 const fail = (msg) => {
-  console.error(`origin-hq: ${msg}\nRun "npx @origin-studio/origin-hq --help" for usage.`);
+  console.error(`origin-hq: ${msg}\nRun "npx @eliotourvieille/origin-hq --help" for usage.`);
   process.exit(1);
 };
 for (const name of ["--repo", "--port"]) {

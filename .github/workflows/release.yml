@@ -21,7 +21,7 @@ jobs:
           node-version: 20
           cache: pnpm
           registry-url: https://npm.pkg.github.com
-          scope: "@origin-studio"
+          scope: "@eliotourvieille"
       - name: Tag matches package.json version
         run: |
           v="$(node -p "require('./package.json').version")"

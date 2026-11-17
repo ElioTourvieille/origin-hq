@@ -95,7 +95,7 @@ Si tu la sautes, rien ne change.
 
 ## Skills et langue des agents
 
-L'onglet **Réglages → Skills** liste les sources de skills du projet : le préréglage Origin Studio (dépôt privé `origin-studio/origin-hq-skills`) et toute source GitHub `owner/repo` que tu ajoutes avec les noms de skills voulus. Tu peux retirer une source ou remettre le préréglage. Les skills sont installés au prochain démarrage de chaque agent ; si une source échoue, les autres sont installées quand même.
+L'onglet **Réglages → Skills** liste les sources de skills du projet : le préréglage Origin Studio (dépôt privé `ElioTourvieille/origin-hq-skills`) et toute source GitHub `owner/repo` que tu ajoutes avec les noms de skills voulus. Tu peux retirer une source ou remettre le préréglage. Les skills sont installés au prochain démarrage de chaque agent ; si une source échoue, les autres sont installées quand même.
 
 Dans **Réglages → Projet**, **Langue des agents** demande aux agents d'écrire en français leurs messages, leurs commits et leurs PR (le code et les noms de branches restent en anglais). Une config existante sans ce réglage ne reçoit aucune consigne de français tant que tu n'as pas activé l'option.
 

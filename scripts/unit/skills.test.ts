@@ -19,7 +19,7 @@ test("cleanSkillSpecs fusionne deux entrées de la même source", () => {
 });
 
 test("le préréglage Origin pointe vers le dépôt de skills interne", () => {
-  assert.equal(ORIGIN_SKILLS.source, "origin-studio/origin-hq-skills");
+  assert.equal(ORIGIN_SKILLS.source, "ElioTourvieille/origin-hq-skills");
   assert.ok(ORIGIN_SKILLS.skills.includes("origin-studio-workflow"));
   assert.equal(ORIGIN_SKILLS.skills.length, 8);
 });

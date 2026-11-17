@@ -5,7 +5,7 @@ import { stackSkills, type SkillSpec, type StackConfig } from "./stack";
 
 /** Préréglage Origin Studio : dépôt GitHub privé de l'organisation (voir docs/superpowers/specs). */
 export const ORIGIN_SKILLS: SkillSpec = {
-  source: "origin-studio/origin-hq-skills",
+  source: "ElioTourvieille/origin-hq-skills",
   skills: [
     "origin-studio-workflow",
     "nestjs-feature-module",

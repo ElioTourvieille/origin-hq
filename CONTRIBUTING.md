@@ -5,7 +5,7 @@
 Il faut Node.js 20+ et pnpm 10 ou 11 (`corepack enable` installe pnpm).
 
 ```bash
-git clone https://github.com/origin-studio/origin-hq && cd origin-hq
+git clone https://github.com/ElioTourvieille/origin-hq && cd origin-hq
 pnpm install
 pnpm dev                                   # l'UI avec de fausses données, sans agents
 HQ_REPO=~/developer/hq-test pnpm dev:hq    # le vrai serveur HQ + l'UI, avec rechargement à chaud
@@ -47,4 +47,4 @@ HQ appelle le CLI `sbx` et lit sa sortie. sbx 0.48 a changé plusieurs sorties (
 1. Incrémente `version` dans `package.json` et fusionne dans `main`.
 2. Depuis un `main` propre et à jour, crée un tag `vX.Y.Z` correspondant à la version et pousse-le : `git tag vX.Y.Z && git push origin vX.Y.Z`. Le workflow `.github/workflows/release.yml` construit le paquet et le publie sur GitHub Packages.
 
-Seuls les membres de l'organisation GitHub origin-studio peuvent publier. Il ne faut pas lancer `npm publish` à la main : c'est le tag qui déclenche la publication.
+Seuls les membres de au dépôt GitHub ElioTourvieille/origin-hq peuvent publier. Il ne faut pas lancer `npm publish` à la main : c'est le tag qui déclenche la publication.

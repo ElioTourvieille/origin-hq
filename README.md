@@ -25,16 +25,16 @@ Les agents font tourner **Claude Code** ou **Codex**. Tout s'exécute sur ta mac
 Depuis un dépôt git qui a un remote GitHub. Origin HQ est distribué en interne via GitHub Packages : avant le premier lancement, configure le registre et connecte-toi une fois.
 
 ```bash
-npm config set @origin-studio:registry https://npm.pkg.github.com
-npm login --scope=@origin-studio --registry=https://npm.pkg.github.com
+npm config set @eliotourvieille:registry https://npm.pkg.github.com
+npm login --scope=@eliotourvieille --registry=https://npm.pkg.github.com
 ```
 
-Pour `npm login`, utilise ton identifiant GitHub comme nom d'utilisateur et, comme mot de passe, un [token personnel](https://github.com/settings/tokens) (classic) avec le scope `read:packages`. Tu dois aussi avoir accès à l'organisation GitHub origin-studio.
+Pour `npm login`, utilise ton identifiant GitHub comme nom d'utilisateur et, comme mot de passe, un [token personnel](https://github.com/settings/tokens) (classic) avec le scope `read:packages`. Tu dois aussi avoir accès au dépôt GitHub ElioTourvieille/origin-hq.
 
 Puis lance HQ :
 
 ```bash
-npx @origin-studio/origin-hq@latest
+npx @eliotourvieille/origin-hq@latest
 ```
 
 HQ s'ouvre dans ton navigateur et te guide pour la suite :
@@ -43,7 +43,7 @@ HQ s'ouvre dans ton navigateur et te guide pour la suite :
 2. **Liste de vérification :** tout ce qui manque sur ta machine est listé avec la commande pour le corriger.
 3. **Démarrer l'équipe** dans la barre du haut, puis écris au lead, par exemple : *« Planifie deux petites tâches pour Dwight et assigne-lui la première. »*
 
-**Skills Origin :** le préréglage Origin Studio vient du dépôt privé `origin-studio/origin-hq-skills`. Il faut que git puisse accéder à GitHub sur la machine qui lance HQ (`gh auth setup-git`, avec un accès à l'organisation). Si l'installation échoue, les autres skills s'installent quand même, et l'onglet **Skills** des réglages permet de retirer le préréglage.
+**Skills Origin :** le préréglage Origin Studio vient du dépôt privé `ElioTourvieille/origin-hq-skills`. Il faut que git puisse accéder à GitHub sur la machine qui lance HQ (`gh auth setup-git`, avec un accès au compte propriétaire). Si l'installation échoue, les autres skills s'installent quand même, et l'onglet **Skills** des réglages permet de retirer le préréglage.
 
 **Première fois ?** Le [guide de prise en main](docs/getting-started.md) t'emmène d'une machine vierge à une équipe opérationnelle en 15 minutes environ, sur macOS, Linux et Windows.
 
@@ -52,7 +52,7 @@ HQ s'ouvre dans ton navigateur et te guide pour la suite :
 ```bash
 mkdir hq-test && cd hq-test
 git init -b main && echo "# HQ test" > README.md && git add . && git commit -m init
-npx @origin-studio/origin-hq@latest
+npx @eliotourvieille/origin-hq@latest
 ```
 
 ### Options
@@ -64,7 +64,7 @@ origin-hq --repo <path>   le dépôt à gérer (par défaut : le dossier courant
           --version, --help
 ```
 
-Tu l'utilises souvent ? `npm install -g @origin-studio/origin-hq` (il faut la même configuration du registre et le même `npm login`), puis lance `origin-hq` dans n'importe quel dépôt.
+Tu l'utilises souvent ? `npm install -g @eliotourvieille/origin-hq` (il faut la même configuration du registre et le même `npm login`), puis lance `origin-hq` dans n'importe quel dépôt.
 
 ## Prérequis
 
@@ -99,7 +99,7 @@ Plus de détails sur les workspaces, les sandboxes, les serveurs MCP, les variab
 
 | Problème | Solution |
 | --- | --- |
-| Une vérification d'installation affiche « ! » alors que l'outil fonctionne | Tu as peut-être une ancienne version de HQ. Lance `npx @origin-studio/origin-hq@latest` (npx peut garder une ancienne version en cache). |
+| Une vérification d'installation affiche « ! » alors que l'outil fonctionne | Tu as peut-être une ancienne version de HQ. Lance `npx @eliotourvieille/origin-hq@latest` (npx peut garder une ancienne version en cache). |
 | Le démarrage échoue : « network policy has not been initialized » | Une nouvelle installation de Docker Sandboxes demande une politique de base, une seule fois : `sbx policy init balanced`. |
 | Les agents ne démarrent pas, avec une erreur de connexion | Ta connexion Docker a expiré. Lance `sbx login`, puis **Revérifier** dans la liste de vérification. |
 | Les agents ne peuvent pas pousser ni ouvrir de PR | Lance `sbx secret set github --command "gh auth token"` et vérifie que le dépôt a un `origin` GitHub. |
@@ -107,9 +107,9 @@ Plus de détails sur les workspaces, les sandboxes, les serveurs MCP, les variab
 | La connexion d'un CLI dans une sandbox ouvre le navigateur, puis échoue sur `localhost:<port>` | Clique sur **Rediriger le port** dans le panneau de l'agent, puis recharge la page. |
 | L'état d'un agent ne change jamais | La sandbox ne peut pas joindre HQ. `sbx policy ls` doit montrer `localhost:<port>` et `host.docker.internal:<port>` autorisés ; HQ les ajoute au démarrage. |
 | « Port 7420 is in use » | Un autre HQ tourne déjà. Arrête-le, ou utilise `--port 7421`. |
-| `npm error 401` ou `404` sur `@origin-studio/origin-hq` | Tu n'es pas connecté à GitHub Packages, ou ton token n'a pas `read:packages`. Refais `npm login --scope=@origin-studio --registry=https://npm.pkg.github.com`. |
+| `npm error 401` ou `404` sur `@eliotourvieille/origin-hq` | Tu n'es pas connecté à GitHub Packages, ou ton token n'a pas `read:packages`. Refais `npm login --scope=@eliotourvieille --registry=https://npm.pkg.github.com`. |
 | Windows : `listen EACCES` au démarrage | Windows a réservé ce port. Utilise `--port 8420`. |
-| `posix_spawnp failed` à l'ouverture d'un terminal | Lance `npx clear-npx-cache`, puis `npx @origin-studio/origin-hq@latest`. |
+| `posix_spawnp failed` à l'ouverture d'un terminal | Lance `npx clear-npx-cache`, puis `npx @eliotourvieille/origin-hq@latest`. |
 
 **Supprimer un projet :** supprime chaque agent dans Réglages → Équipe (cela retire sa sandbox et, si tu le choisis, son dossier), puis supprime `~/.originhq/<project>`.
 
