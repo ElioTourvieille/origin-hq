@@ -1,5 +1,6 @@
 // Pointer input for the office: drag to pan, wheel to zoom, hover + click on things.
 
+import { t } from "../i18n";
 import { reviewToolLabel, useOffice } from "../store/office";
 import { ui, useUi } from "../store/ui";
 import { stateStyle } from "../theme/tokens";
@@ -37,16 +38,16 @@ function describe(hit: Hit): { title: string; sub?: string } {
   }
   if (hit.kind === "plan") {
     const active = snap.boards.filter((b) => b.status === "active");
-    return { title: "Plan wall", sub: `${snap.boards.length} boards · ${active.length} active` };
+    return { title: t("office.planWall"), sub: t(snap.boards.length === 1 ? "office.boardsActive.one" : "office.boardsActive.other", { n: snap.boards.length, active: active.length }) };
   }
   if (hit.kind === "gate" || hit.kind === "prs") {
     const open = snap.pullRequests.filter((p) => !p.merged && !p.closed);
     const reviewing = open.filter((p) => p.review === "reviewing").length;
     const label = reviewToolLabel[snap.config.workflow.review.tool];
-    return { title: hit.kind === "gate" ? `${label} review gate` : "Pull requests", sub: `${open.length} open · ${reviewing} reviewing` };
+    return { title: hit.kind === "gate" ? t("office.reviewGate", { tool: label }) : t("office.pullRequests"), sub: t(open.length === 1 ? "office.openReviewing.one" : "office.openReviewing.other", { n: open.length, reviewing }) };
   }
   const env = snap.environments.find((e) => e.name === hit.id);
-  return { title: `Environment: ${hit.id}`, sub: env ? `${env.status} · ${env.url}` : undefined };
+  return { title: t("office.environment", { name: hit.id }), sub: env ? `${env.status} · ${env.url}` : undefined };
 }
 
 function activate(hit: Hit) {

@@ -54,3 +54,39 @@ test("aucun texte d'interface en dur", () => {
   }
   assert.deepEqual(hits, []);
 });
+
+// src/office : les infobulles et libellés ARIA passent par t(). (Les enseignes en pixel art de draw/ sont du décor.)
+const OFFICE_TEXT = /\b(?:title|sub|tooltip|aria-label|ariaLabel)\s*[:=]\s*(?:\{\s*)?["'`]([^"'`$]*[A-Za-zÀ-ÿ]{3,}[^"'`$]*)["'`]/g;
+
+export function findOfficeHardcoded(source: string): string[] {
+  const found: string[] = [];
+  source.split("\n").forEach((line) => {
+    if (line.includes("i18n-ignore")) return;
+    OFFICE_TEXT.lastIndex = 0;
+    for (const m of line.matchAll(OFFICE_TEXT)) found.push(m[1].trim());
+  });
+  return found;
+}
+
+test("le détecteur d'office voit les infobulles en dur", () => {
+  assert.deepEqual(findOfficeHardcoded('return { title: "Plan wall" };'), ["Plan wall"]);
+  assert.deepEqual(findOfficeHardcoded('<div aria-label="Pixel view" />'), ["Pixel view"]);
+  assert.deepEqual(findOfficeHardcoded("return { title: t('office.planWall') };"), []);
+  assert.deepEqual(findOfficeHardcoded("title: `${a} · ${b}`"), []);
+});
+
+test("aucun texte d'infobulle en dur dans src/office", () => {
+  const hits: string[] = [];
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((n) => {
+      const p = join(dir, n);
+      return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(p) ? [p] : [];
+    });
+  for (const file of files(join(root, "src/office"))) {
+    const rel = relative(root, file).replaceAll("\\", "/");
+    readFileSync(file, "utf8")
+      .split("\n")
+      .forEach((line, i) => findOfficeHardcoded(line).forEach((txt) => hits.push(`${rel}:${i + 1}: ${txt}`)));
+  }
+  assert.deepEqual(hits, []);
+});

@@ -25,7 +25,7 @@ function CheckRow({ c, running, onRun }: { c: SetupCheck; running: boolean; onRu
   return (
     <li className="border-t-2 border-dashed border-cream-3 py-2.5 first:border-t-0">
       <div className="flex items-start gap-2.5">
-        <span className="w-4 shrink-0 text-center text-[18px] font-bold leading-6" style={{ color }} aria-label={c.status}>
+        <span className="w-4 shrink-0 text-center text-[18px] font-bold leading-6" style={{ color }} aria-label={t(`setup.status.${c.status}`)}>
           {icon}
         </span>
         <div className="min-w-0 flex-1">

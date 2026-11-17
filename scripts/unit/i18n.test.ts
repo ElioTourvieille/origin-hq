@@ -26,3 +26,23 @@ test("libellés d'état en français", () => {
   assert.equal(reviewStyle["changes-requested"].label, "Modifications");
   assert.equal(reviewStyle.passed.label, "Validée");
 });
+
+const VARS = (v: string) => [...v.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+const BAD_VAR = /\{[^}\w]|\{\w*[^}\w\s{][^}]*\}|\{\s+\w+|\w+\s+\}/;
+
+test("variables : pas d'accolade mal formée, interpolation complète", () => {
+  for (const [k, v] of Object.entries(fr)) {
+    assert.ok(!BAD_VAR.test(v), `${k} a une variable mal formée`);
+    const vars = Object.fromEntries(VARS(v).map((n) => [n, "X"]));
+    assert.ok(!/\{\w+\}/.test(t(k as keyof typeof fr, vars)), `${k} garde une variable après interpolation`);
+  }
+});
+
+test("les paires .one/.other ont les mêmes variables", () => {
+  const keys = Object.keys(fr);
+  for (const k of keys.filter((x) => x.endsWith(".one"))) {
+    const other = k.replace(/\.one$/, ".other") as keyof typeof fr;
+    assert.ok(other in fr, `${k} n'a pas de .other`);
+    assert.deepEqual(VARS(fr[k as keyof typeof fr]), VARS(fr[other]), `${k} et ${other} n'ont pas les mêmes variables`);
+  }
+});

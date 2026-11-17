@@ -2,6 +2,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
 import { useEffect, useRef, useState } from "react";
+import { t } from "../../i18n";
 import { officeActions } from "../../store/office";
 import { readTerminal, subscribeTerminal } from "../../store/terminal";
 import { FONT_EVENT, savedFont, terminalFont, type FontStyle } from "../../theme/fonts";
@@ -44,8 +45,8 @@ function openOrCopy(href: string, say: (text: string) => void) {
   }
   navigator.clipboard
     .writeText(href)
-    .then(() => say("Your browser blocked the new tab. Link copied: paste it in a new tab."))
-    .catch(() => say("Your browser blocked the new tab. Select the link and copy it."));
+    .then(() => say(t("terminal.blockedCopied")))
+    .catch(() => say(t("terminal.blockedCopy")));
 }
 
 /** A real xterm.js terminal fed by the agent's (mock) output stream. */

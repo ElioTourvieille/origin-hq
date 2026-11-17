@@ -4,7 +4,7 @@
 import { Application, Container, Graphics, Sprite, TextureStyle, type Texture } from "pixi.js";
 import type { AgentState, HqConfig, PullRequest, ReviewState } from "../data/types";
 import { mulberry32 } from "../lib/random";
-import { selectTeam, useOffice } from "../store/office";
+import { reviewToolLabel, selectTeam, useOffice } from "../store/office";
 import { useUi, type FocusTarget } from "../store/ui";
 import { think, type Bot } from "./actors/bots";
 import { Effects } from "./actors/effects";
@@ -255,7 +255,7 @@ export class OfficeScene {
     }
     if (l.gate) {
       const tool = snap.config.workflow.review.tool;
-      const label = { coderabbit: "CodeRabbit", greptile: "Greptile", copilot: "Copilot", human: "Human review", custom: "Review check" }[tool];
+      const label = reviewToolLabel[tool];
       live.drawGate(p, l.gate, this.gateMode.mode, t - this.gateMode.at, t, label, tool === "coderabbit");
     }
 

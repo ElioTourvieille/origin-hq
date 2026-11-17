@@ -99,7 +99,7 @@ export function makeCommands(hub: Hub, sessions: Sessions, planner: Planner, inb
       hub.snap.agents.push(status);
       hub.configChanged();
       hub.emit({ type: "agent.updated", agent: structuredClone(status) });
-      hub.activity("config", null, `Added ${agent.name} (${agent.role}). Press Start to launch their session.`);
+      hub.activity("config", null, `Added ${agent.name} (${agent.role}). Press Start (Démarrer) to launch their session.`);
       if (agent.cli === "codex") void sessions.recheckSetup();
     },
 
@@ -287,7 +287,7 @@ export function makeCommands(hub: Hub, sessions: Sessions, planner: Planner, inb
       await sessions.recheckSetup();
       await sbx.refresh();
       hub.emit({ type: "snapshot", snapshot: structuredClone(hub.snap) });
-      hub.activity("config", null, `Welcome! Team created: ${cfg.team.map((a) => a.name).join(", ")}. Press Start team when you're ready.`);
+      hub.activity("config", null, `Welcome! Team created: ${cfg.team.map((a) => a.name).join(", ")}. Press Start team (Démarrer l'équipe) when you're ready.`);
     },
 
     updateWorkflow: (patch) => {

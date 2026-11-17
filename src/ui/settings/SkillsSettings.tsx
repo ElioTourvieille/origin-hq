@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { t } from "../../i18n";
-import { ORIGIN_SKILLS, cleanSkillSpecs, mergeSkillSpecs } from "../../data/skills";
+import { ORIGIN_SKILLS, cleanSkillSpecs, isValidSkillName, isValidSource, mergeSkillSpecs } from "../../data/skills";
 import type { SkillSpec } from "../../data/stack";
 import { officeActions, useOffice } from "../../store/office";
 import { SectionTitle } from "../kit";
@@ -11,7 +11,9 @@ export function SkillsSettings() {
   const [source, setSource] = useState("");
   const [names, setNames] = useState("");
   const save = (next: SkillSpec[]) => officeActions.updateSkills(next);
-  const draft = cleanSkillSpecs([{ source: source.trim(), skills: names.split(",").map((n) => n.trim()).filter(Boolean) }]);
+  const nameList = names.split(",").map((n) => n.trim()).filter(Boolean);
+  const draft = cleanSkillSpecs([{ source: source.trim(), skills: nameList }]);
+  const invalid = (source.trim() !== "" && !isValidSource(source)) || nameList.some((n) => !isValidSkillName(n));
   const add = () => {
     if (!draft.length) return;
     save(mergeSkillSpecs(specs, draft));
@@ -33,7 +35,7 @@ export function SkillsSettings() {
               {t(s.skills.length === 1 ? "skills.count.one" : "skills.count.other", { n: s.skills.length })}
             </span>
             <span className="flex-1 truncate text-[13px] text-muted">{s.skills.join(", ")}</span>
-            <button className="btn text-[13px]" onClick={() => save(specs.filter((x) => x.source !== s.source))}>
+            <button className="btn text-[13px]" aria-label={t("settings.skills.removeSource", { source: s.source })} onClick={() => save(specs.filter((x) => x.source !== s.source))}>
               {t("settings.skills.remove")}
             </button>
           </div>
@@ -55,6 +57,11 @@ export function SkillsSettings() {
           {t("settings.skills.namesLabel")}
           <input className="field font-term text-[17px]" value={names} placeholder="skill-a, skill-b" onChange={(e) => setNames(e.target.value)} />
         </label>
+        {invalid && (
+          <p role="alert" className="col-span-2 m-0 text-[13px] text-red">
+            {t("settings.skills.invalid")}
+          </p>
+        )}
         <div className="col-span-2">
           <button className="btn text-[13px]" disabled={!draft.length} onClick={add}>
             {t("settings.skills.add")}
