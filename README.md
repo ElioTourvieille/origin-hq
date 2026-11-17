@@ -20,6 +20,18 @@ Les agents font tourner **Claude Code** ou **Codex**. Tout s'exécute sur ta mac
 - **Ton workflow.** Des pull requests sur GitHub, relues par CodeRabbit, Greptile, Copilot ou toi.
 - **Connaît ta stack.** Choisis tes outils (Next.js, Clerk, Stripe, Supabase…) et les agents reçoivent leurs skills d'agent officiels et l'accès à leurs docs.
 
+## Installation en un coup d'œil
+
+| Étape | Commande | Quand |
+| --- | --- | --- |
+| 1. Token GitHub | Crée un [token classic](https://github.com/settings/tokens) avec le scope `read:packages` | Une fois |
+| 2. Registre | `npm config set @eliotourvieille:registry https://npm.pkg.github.com` | Une fois par machine |
+| 3. Connexion | `npm login --scope=@eliotourvieille --registry=https://npm.pkg.github.com` (identifiant GitHub + token en mot de passe) | Une fois par machine |
+| 4. Accès git aux skills | `gh auth setup-git` | Une fois par machine |
+| 5. Lancer | `cd mon-projet && npx @eliotourvieille/origin-hq@latest` | À chaque session |
+
+Ensuite, tout se passe dans le navigateur (port 7420 par défaut). Pour arrêter HQ, `Ctrl+C` dans le terminal : les agents continuent de tourner dans tmux.
+
 ## Démarrage rapide
 
 Depuis un dépôt git qui a un remote GitHub. Origin HQ est distribué en interne via GitHub Packages : avant le premier lancement, configure le registre et connecte-toi une fois.
@@ -123,3 +135,8 @@ Plus de détails sur les workspaces, les sandboxes, les serveurs MCP, les variab
 ## Licence
 
 Code : [MIT](LICENSE). Basé sur [JSM HQ](https://github.com/jsmastery-pro/jsm-hq) (MIT, © JavaScript Mastery).
+
+## Mettre à jour et publier une version
+
+- **Utilisateurs :** `npx @eliotourvieille/origin-hq@latest` récupère toujours la dernière version publiée.
+- **Mainteneurs :** monte `version` dans `package.json`, committe, puis `git tag vX.Y.Z && git push origin vX.Y.Z`. Le workflow `Release` vérifie que le tag correspond à la version, lance les tests et publie le paquet sur GitHub Packages. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
