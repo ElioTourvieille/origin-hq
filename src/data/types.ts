@@ -1,4 +1,4 @@
-import type { StackConfig } from "./stack";
+import type { SkillSpec, StackConfig } from "./stack";
 // Domain types shared by the data source, the store, the office and the HUD.
 
 // ---------------------------------------------------------------- Config
@@ -100,6 +100,8 @@ export interface HqConfig {
   workflow: WorkflowConfig;
   /** Optional: what the project is built with (plan 009). */
   stack?: StackConfig;
+  /** Skills d'agents du projet (préréglage Origin + ajouts de l'utilisateur), installés avec ceux de la stack. */
+  skills?: SkillSpec[];
 }
 
 /** An agent asked to reach a domain its sandbox blocks (Team MCP `request_access`). */
