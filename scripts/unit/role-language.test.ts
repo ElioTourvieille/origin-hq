@@ -15,7 +15,11 @@ function cfgWith(lang?: "fr" | "en"): HqConfig {
 
 test("consigne de langue ajoutée quand agentLanguage = fr", () => {
   const cfg = cfgWith("fr");
-  assert.match(roleMd(cfg.team[0], cfg), /in French/);
+  assert.ok(
+    roleMd(cfg.team[0], cfg).includes(
+      "Write every message to the user and the team, every commit message, and every PR title and description in French. Keep code, identifiers and branch names in English.",
+    ),
+  );
 });
 
 test("aucune consigne de langue par défaut ou en anglais", () => {
