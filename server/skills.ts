@@ -18,31 +18,57 @@ const AGENT_DIRS = [".claude/skills", ".agents/skills"]; // Claude Code, Codex
 const cacheDir = (slug: string) => join(projectHome(slug), "skills-cache");
 const key = (specs: SkillSpec[]) => JSON.stringify(specs);
 
+
 let installing: Promise<void> | null = null;
 
-/** Installs the specs into the project's cache (once per change of specs). */
-export function ensureSkillCache(slug: string, specs: SkillSpec[]): Promise<void> {
+type Installer = (dir: string, spec: SkillSpec) => Promise<string | null>;
+
+/** Runs `npx skills add` for one source into the cache. Returns an error message, or null when it installed. */
+const npxInstall: Installer = async (dir, spec) => {
+  const args = ["-y", "skills", "add", spec.source, "--skill", ...spec.skills, "-a", "claude-code", "codex", "-y", "--copy"];
+  // npx is a .cmd shim on Windows, which only runs through cmd.exe.
+  const [cmd, cmdArgs] = process.platform === "win32" ? ["cmd.exe", ["/d", "/s", "/c", "npx", ...args]] : ["npx", args];
+  // GIT_TERMINAL_PROMPT=0: a private repo without git credentials fails instead of prompting in HQ's terminal.
+  const r = await run(cmd, cmdArgs, { cwd: dir, timeoutMs: 180_000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+  return r.ok ? null : `${spec.source}: ${(r.stderr || r.stdout).trim().split("\n").pop()}`;
+};
+
+const stampName = (source: string) => `${createHash("sha1").update(source).digest("hex").slice(0, 16)}.json`;
+
+/**
+ * Installs the specs into the project's cache. Each source has its own stamp, so a source that
+ * failed is retried alone next time and never costs the others. Throws (after installing what it
+ * could) when some source failed. `install` is injectable for tests.
+ */
+export function ensureSkillCache(slug: string, specs: SkillSpec[], install: Installer = npxInstall): Promise<void> {
   const run_ = async () => {
     const dir = cacheDir(slug);
-    const stamp = join(dir, "installed.json");
-    if (existsSync(stamp) && readFileSync(stamp, "utf8") === key(specs)) return;
-    rmSync(dir, { recursive: true, force: true });
-    mkdirSync(dir, { recursive: true });
-    if (!specs.length) return writeFileSync(stamp, key(specs));
-    await run("git", ["init", "-q"], { cwd: dir }); // the CLI installs into the current project
+    const stamps = join(dir, "stamps");
+    const want = new Map(specs.map((s) => [s.source, key([s])]));
+    const have = new Map<string, string>(); // stamp file -> installed spec key
+    try {
+      for (const f of readdirSync(stamps)) have.set(f, readFileSync(join(stamps, f), "utf8"));
+    } catch {
+      /* no cache yet */
+    }
+    // A source that was removed or changed can't be taken out of the cache piecemeal: start over.
+    const wanted = new Set([...want].map(([src, k]) => `${stampName(src)}\n${k}`));
+    const stale = [...have].some(([f, k]) => !wanted.has(`${f}\n${k}`));
+    if (stale || !existsSync(join(dir, ".git"))) {
+      rmSync(dir, { recursive: true, force: true });
+      have.clear();
+    }
+    mkdirSync(stamps, { recursive: true });
+    const todo = specs.filter((s) => have.get(stampName(s.source)) !== want.get(s.source));
+    if (!todo.length) return;
+    if (!existsSync(join(dir, ".git"))) await run("git", ["init", "-q"], { cwd: dir }); // the CLI installs into the current project
     const failed: string[] = [];
-    for (const spec of specs) {
-      const args = ["-y", "skills", "add", spec.source, "--skill", ...spec.skills, "-a", "claude-code", "codex", "-y", "--copy"];
-      // npx is a .cmd shim on Windows, which only runs through cmd.exe.
-      const [cmd, cmdArgs] = process.platform === "win32" ? ["cmd.exe", ["/d", "/s", "/c", "npx", ...args]] : ["npx", args];
-      const r = await run(cmd, cmdArgs, {
-        cwd: dir,
-        timeoutMs: 180_000,
-      });
-      if (!r.ok) failed.push(`${spec.source}: ${(r.stderr || r.stdout).trim().split("\n").pop()}`);
+    for (const spec of todo) {
+      const err = await install(dir, spec);
+      if (err) failed.push(err);
+      else writeFileSync(join(stamps, stampName(spec.source)), want.get(spec.source) as string);
     }
     if (failed.length) throw new Error(`Some skills didn't install. ${failed.join("; ")}`);
-    writeFileSync(stamp, key(specs));
   };
   // One install at a time per HQ; a second caller waits for the first.
   const next = (installing ?? Promise.resolve()).then(run_);
@@ -122,13 +148,20 @@ export async function syncSkillsInto(slug: string, workspace: string): Promise<s
 
 /** Install (if needed) and copy into the workspace. Never fails the agent's start. */
 export async function prepareSkills(slug: string, workspace: string, specs: SkillSpec[]): Promise<{ count: number; error: string | null }> {
+  let error: string | null = null;
   try {
     await ensureSkillCache(slug, specs);
+  } catch (err) {
+    error = err instanceof Error ? err.message : String(err);
+    log.warn(`skills: ${error}`);
+  }
+  // Even after a failed source, copy the ones that did install.
+  try {
     const copied = await syncSkillsInto(slug, workspace);
-    return { count: copied.filter((p) => p.startsWith(".claude/")).length, error: null };
+    return { count: copied.filter((p) => p.startsWith(".claude/")).length, error };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     log.warn(`skills: ${msg}`);
-    return { count: 0, error: msg };
+    return { count: 0, error: error ?? msg };
   }
 }
