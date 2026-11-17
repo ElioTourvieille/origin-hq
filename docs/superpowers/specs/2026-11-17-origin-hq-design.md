@@ -43,7 +43,10 @@ changement de design ou de polices (reporté, voir « Plus tard »).
 
 ## 3. Skills, MCP et extensibilité (point central)
 
-Le mécanisme existant est déjà extensible et on le conserve :
+Constat après lecture du code : le produit n'a aucune liste de skills par défaut. Les skills installés viennent
+du catalogue de stack (`src/data/stack.ts`) ; `skills-lock.json` et `.claude/skills` à la racine ne servent qu'au
+développement du repo d'origine (supprimés dans le fork, leur licence n'étant pas la nôtre) ; le champ
+`AgentConfig.skills` est descriptif. On réutilise le mécanisme d'installation existant :
 
 - **Skills** : décrits par des `SkillSpec` (`src/data/stack.ts`), installés dans un cache par projet via
   `npx skills add <source> --skill …` puis copiés dans `.claude/skills/` (Claude Code) et `.agents/skills/` (Codex).
@@ -52,18 +55,22 @@ Le mécanisme existant est déjà extensible et on le conserve :
 
 Changements :
 
-- Les skills par défaut passent de `JavaScript-Mastery-Pro/jsm-skills-workflow` à un **jeu Origin** :
-  `origin-studio-workflow`, `nestjs-feature-module`, revue PR, revue sécurité, analytics.
+- Un **préréglage Origin** de 8 skills (`origin-studio-workflow`, `nestjs-feature-module`, `origin-pr-reviewer`,
+  `origin-nestjs-reviewer`, `origin-security-reviewer`, `origin-analytics-auditor`, `origin-seed-generator`,
+  `origin-ui-mockup-checker`) est appliqué aux nouveaux projets.
   Source : un dépôt GitHub privé de l'organisation, **`origin-studio/origin-hq-skills`**, avec un dossier par skill
   (`skills/<nom>/SKILL.md`), c'est-à-dire la structure attendue par `npx skills add`. Le dépôt est alimenté à partir
   des skills et agents du plugin `origin-studio-method` déjà utilisé par l'équipe (une seule source de vérité,
   versionnée par tags). L'accès repose sur l'authentification `gh` déjà exigée par l'outil.
 - **Rien n'est figé** : l'utilisateur peut toujours ajouter, retirer ou remplacer des skills (n'importe quelle
   source GitHub) et des serveurs MCP via les paramètres. Les skills Origin sont un *préréglage*, pas une liste fermée.
-- `skills-lock.json` est régénéré avec les nouvelles sources.
-- Rôles d'agents : le lead et les workers gardent le fonctionnement actuel ; on ajoute des rôles
-  reviewer PR et reviewer sécurité adossés aux skills Origin (à vérifier dans `server/planner.ts` et
-  `src/data/mock/presets.ts` comment les rôles sont définis).
+- Nouveau champ `HqConfig.skills`, fusionné avec les skills de la stack à l'installation, et nouvel onglet
+  Réglages → Skills pour ajouter ou retirer n'importe quelle source `owner/repo` (saisie validée, car elle finit
+  en arguments de `npx`).
+- Rôles d'agents : inchangés. Les revues PR, sécurité, NestJS, analytics, seed et maquettes d'Origin sont
+  livrées comme skills (convertis depuis les agents du plugin) que les agents peuvent invoquer ; des rôles
+  dédiés pourront venir plus tard.
+- Hors périmètre de cette version : les messages d'activité émis par le serveur restent en anglais.
 
 ## 4. Design (inchangé)
 
@@ -73,7 +80,8 @@ Changements :
 
 ## 5. Vérification
 
-- `pnpm typecheck` et `pnpm build` passent.
+- `pnpm test:unit` (garde de renommage, garde i18n, langue des agents, skills), `pnpm typecheck` et `pnpm build` passent.
+- Plan d'implémentation : `docs/superpowers/plans/2026-11-17-origin-hq.md`.
 - `scripts/smoke-test.mjs` adapté au nouveau nom et exécuté.
 - Test de bout en bout sur un dépôt de test (lead + 1 worker + 1 PR) sur la machine de l'équipe,
   car il faut Docker Sandboxes (`sbx`), `gh` et tmux.
