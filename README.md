@@ -1,12 +1,12 @@
-# JSM HQ
+# Origin HQ
 
 **Run a team of AI coding agents on your repo, and watch them work in a pixel-art office.**
 
-[![npm](https://img.shields.io/npm/v/@therealjsmastery/jsm-hq?color=cb3837&label=npm)](https://www.npmjs.com/package/@therealjsmastery/jsm-hq)
-[![license](https://img.shields.io/npm/l/@therealjsmastery/jsm-hq)](LICENSE)
-[![node](https://img.shields.io/node/v/@therealjsmastery/jsm-hq)](https://nodejs.org)
+[![npm](https://img.shields.io/npm/v/@origin-studio/origin-hq?color=cb3837&label=npm)](https://www.npmjs.com/package/@origin-studio/origin-hq)
+[![license](https://img.shields.io/npm/l/@origin-studio/origin-hq)](LICENSE)
+[![node](https://img.shields.io/node/v/@origin-studio/origin-hq)](https://nodejs.org)
 
-![The JSM HQ office: a lead and two developers at their desks, the task board on the wall, pull requests on the board and the review gate on the belt](docs/images/office.png)
+![The Origin HQ office: a lead and two developers at their desks, the task board on the wall, pull requests on the board and the review gate on the belt](docs/images/office.png)
 
 One **lead** agent plans the work and hands out tasks. Each **worker** gets its own desk, its own copy of your repo and its own Docker Sandbox, then opens a pull request. You see it all happen: the plan on the wall, agents at their desks, PRs moving through review.
 
@@ -25,7 +25,7 @@ Agents run **Claude Code** or **Codex**. Everything runs on your machine.
 From inside a git repo that has a GitHub remote:
 
 ```bash
-npx @therealjsmastery/jsm-hq@latest
+npx @origin-studio/origin-hq@latest
 ```
 
 HQ opens in your browser and walks you through the rest:
@@ -41,19 +41,19 @@ HQ opens in your browser and walks you through the rest:
 ```bash
 mkdir hq-test && cd hq-test
 git init -b main && echo "# HQ test" > README.md && git add . && git commit -m init
-npx @therealjsmastery/jsm-hq@latest
+npx @origin-studio/origin-hq@latest
 ```
 
 ### Options
 
 ```
-jsm-hq --repo <path>   the repo to manage (default: current folder)
+origin-hq --repo <path>   the repo to manage (default: current folder)
        --port <n>      HQ port (default: 7420)
        --no-open       don't open the browser
        --version, --help
 ```
 
-Use it often? `npm install -g @therealjsmastery/jsm-hq`, then run `jsm-hq` in any repo.
+Use it often? `npm install -g @origin-studio/origin-hq`, then run `origin-hq` in any repo.
 
 ## Requirements
 
@@ -88,7 +88,7 @@ More detail on workspaces, sandboxes, MCP servers, app variables and what HQ sav
 
 | Problem | Fix |
 | --- | --- |
-| A setup check shows "!" but the tool works | You may be on an old HQ. Run `npx @therealjsmastery/jsm-hq@latest` (npx can keep an old version cached). |
+| A setup check shows "!" but the tool works | You may be on an old HQ. Run `npx @origin-studio/origin-hq@latest` (npx can keep an old version cached). |
 | Start fails: "network policy has not been initialized" | A new Docker Sandboxes install needs a base policy once: `sbx policy init balanced`. |
 | Agents fail to start with a sign-in error | Your Docker sign-in expired. Run `sbx login`, then **Check again** in the setup checklist. |
 | Agents can't push or open PRs | Run `sbx secret set github --command "gh auth token"`, and check the repo has a GitHub `origin`. |
@@ -97,9 +97,9 @@ More detail on workspaces, sandboxes, MCP servers, app variables and what HQ sav
 | An agent's state never changes | The sandbox can't reach HQ. `sbx policy ls` should show `localhost:<port>` and `host.docker.internal:<port>` allowed; HQ adds them on start. |
 | "Port 7420 is in use" | Another HQ is running. Stop it, or use `--port 7421`. |
 | Windows: `listen EACCES` on start | Windows reserved that port. Use `--port 8420`. |
-| `posix_spawnp failed` when opening a terminal | Run `npx clear-npx-cache`, then `npx @therealjsmastery/jsm-hq@latest`. |
+| `posix_spawnp failed` when opening a terminal | Run `npx clear-npx-cache`, then `npx @origin-studio/origin-hq@latest`. |
 
-**Remove a project:** delete each agent in Settings → Team (this removes its sandbox and, if you choose, its folder), then delete `~/.jsmhq/<project>`.
+**Remove a project:** delete each agent in Settings → Team (this removes its sandbox and, if you choose, its folder), then delete `~/.originhq/<project>`.
 
 ## Docs
 
@@ -110,4 +110,4 @@ More detail on workspaces, sandboxes, MCP servers, app variables and what HQ sav
 
 ## License
 
-Code: [MIT](LICENSE). The JSM HQ name and logo are not covered by the license; see [TRADEMARKS.md](TRADEMARKS.md).
+Code : [MIT](LICENSE). Basé sur [JSM HQ](https://github.com/jsmastery-pro/jsm-hq) (MIT, © JavaScript Mastery).

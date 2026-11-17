@@ -1,11 +1,11 @@
-# Contributing to JSM HQ
+# Contributing to Origin HQ
 
 ## Run it from source
 
 Needs Node.js 20+ and pnpm 10 or 11 (`corepack enable` gets you pnpm).
 
 ```bash
-git clone https://github.com/jsmastery-pro/jsm-hq && cd jsm-hq
+git clone https://github.com/origin-studio/origin-hq && cd origin-hq
 pnpm install
 pnpm dev                                   # the UI with fake data, no agents
 HQ_REPO=~/developer/hq-test pnpm dev:hq    # the real HQ server + UI, with hot reload
@@ -33,7 +33,7 @@ src/
   office/    The PixiJS pixel office: layout, sprites, agents, belt
   ui/        Top bar, team panel, activity, drawers, settings, setup checklist, welcome
 server/      Local HQ server: setup checks, workspaces, sessions (tmux, or HQ-run on Windows), sbx, hooks, Team MCP, GitHub
-bin/         The jsm-hq command
+bin/         The origin-hq command
 docs/        User guides
 context/     Implementation plans, and the first UI build brief (001-ui-build-context.md)
 ```
@@ -47,4 +47,4 @@ HQ calls the `sbx` CLI and reads its output. sbx 0.48 changed several outputs (f
 1. Bump `version` in `package.json` and merge to `main`.
 2. From a clean, up-to-date `main`, run `npm publish`. It builds first.
 
-Only members of the `therealjsmastery` npm org can publish. The README on npm updates only when a new version is published.
+Seuls les membres de l'organisation GitHub origin-studio peuvent publier : un tag `vX.Y.Z` déclenche la publication (voir .github/workflows/release.yml).

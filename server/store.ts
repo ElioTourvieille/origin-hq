@@ -1,5 +1,5 @@
-// Persistence in the repo: .jsmhq/config.json (team + workflow, safe to commit)
-// and .jsmhq/plan.json (boards + tasks, owned by HQ).
+// Persistence in the repo: .originhq/config.json (team + workflow, safe to commit)
+// and .originhq/plan.json (boards + tasks, owned by HQ).
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ export interface PlanFile {
   tasks: Task[];
 }
 
-const dir = (root: string) => join(root, ".jsmhq");
+const dir = (root: string) => join(root, ".originhq");
 
 function readJson<T>(file: string): T | null {
   if (!existsSync(file)) return null;
