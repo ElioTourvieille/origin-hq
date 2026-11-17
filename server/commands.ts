@@ -306,6 +306,7 @@ export function makeCommands(hub: Hub, sessions: Sessions, planner: Planner, inb
         if (name) project.officeName = name;
         else delete project.officeName;
       }
+      if (p.agentLanguage === "fr" || p.agentLanguage === "en") project.agentLanguage = p.agentLanguage;
       const exportOn = typeof p.exportPlan === "boolean" && p.exportPlan && !project.exportPlan;
       if (typeof p.exportPlan === "boolean") project.exportPlan = p.exportPlan;
       hub.configChanged();

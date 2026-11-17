@@ -367,6 +367,9 @@ export const fr = {
   "settings.boards.newPlaceholder": "ex. Phase 7 — Mobile",
   "settings.boards.create": "Créer",
   // Réglages : projet
+  "settings.project.languageTitle": "Langue des agents",
+  "settings.project.languageLabel": "Les agents écrivent en français",
+  "settings.project.languageHint": "Messages, commits et PR en français ; le code et les noms de branches restent en anglais. Pris en compte au prochain démarrage de chaque agent.",
   "settings.project.fontTitle": "Police",
   "settings.project.fontLabel": "Style de police",
   "settings.project.fontHint": "Pour les panneaux, tiroirs, réglages et terminaux des agents. Le bureau reste en pixels. Enregistré dans ce navigateur uniquement.",

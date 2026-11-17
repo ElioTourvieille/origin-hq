@@ -78,6 +78,15 @@ export function ProjectSettings() {
         </Field>
       </section>
       <section>
+        <SectionTitle>{t("settings.project.languageTitle")}</SectionTitle>
+        <Toggle
+          checked={project.agentLanguage === "fr"}
+          onChange={(v) => officeActions.updateProject({ agentLanguage: v ? "fr" : "en" })}
+          label={t("settings.project.languageLabel")}
+        />
+        <p className="mt-1 text-[13px] text-muted">{t("settings.project.languageHint")}</p>
+      </section>
+      <section>
         <SectionTitle>{t("settings.project.plan")}</SectionTitle>
         <Toggle checked={!!project.exportPlan} onChange={(v) => officeActions.updateProject({ exportPlan: v })} label={t("settings.project.exportPlan")} />
         <p className="mt-1 text-[13px] text-muted">
