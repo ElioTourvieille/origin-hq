@@ -20,6 +20,18 @@ async function hostConvertsToCrlf(projectSlug: string): Promise<boolean> {
 }
 
 /**
+ * Copies the git identity the host uses for this repo into the agent's clone. Without it, git in the
+ * sandbox invents one (agent@<sandbox name>), so commits and PRs aren't tied to a GitHub account.
+ * Nothing is copied when the host has no identity set.
+ */
+async function copyHostIdentity(repoRoot: string, dir: string): Promise<void> {
+  for (const key of ["user.name", "user.email"]) {
+    const value = (await run("git", ["config", "--get", key], { cwd: repoRoot })).stdout.trim();
+    if (value) await run("git", ["config", key, value], { cwd: dir });
+  }
+}
+
+/**
  * Makes sure the agent's folder exists and is a git repo.
  * A full clone (not a worktree): inside a sandbox a worktree loses git access.
  */
@@ -42,5 +54,6 @@ export async function ensureWorkspace(agent: AgentConfig, projectSlug: string, r
   }
   // A local clone points origin at the folder; agents need the real remote to push.
   if (repo.originUrl) await run("git", ["remote", "set-url", "origin", repo.originUrl], { cwd: dir });
+  await copyHostIdentity(repo.root, dir);
   return dir;
 }

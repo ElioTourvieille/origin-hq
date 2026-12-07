@@ -19,6 +19,8 @@ const crlfConfig = join(tmp, "crlf.gitconfig"); // a Windows host
 const plainConfig = join(tmp, "plain.gitconfig"); // a sandbox, or a macOS/Linux host
 writeFileSync(crlfConfig, "[core]\n\tautocrlf = true\n");
 writeFileSync(plainConfig, "");
+const identityConfig = join(tmp, "identity.gitconfig"); // a host where the user has set their git identity
+writeFileSync(identityConfig, "[user]\n\tname = Elio Test\n\temail = elio@example.com\n");
 
 // HQ's own git calls act as the host. Agent folders land in tmp, not the real ~/.originhq.
 Object.assign(process.env, { HOME: tmp, USERPROFILE: tmp, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: crlfConfig });
@@ -111,6 +113,35 @@ const tests: [string, () => Promise<void>][] = [
       await ensureWorkspace(agent("chosen", { workspacePath: own }), SLUG, repo);
       same("file on disk", read(own, "notes.txt"), NOTES_CRLF);
       same("folder has its own autocrlf", clonesOwnSettings(own).includes("autocrlf"), false);
+    },
+  ],
+  [
+    "the host's git identity is copied into the agent's clone, on a new clone and on an older one",
+    async () => {
+      process.env.GIT_CONFIG_GLOBAL = identityConfig;
+      try {
+        const fresh = await ensureWorkspace(agent("identity"), SLUG, repo);
+        same("name in a new clone", sandbox(fresh, "config", "--local", "--get", "user.name"), "Elio Test\n");
+        same("email in a new clone", sandbox(fresh, "config", "--local", "--get", "user.email"), "elio@example.com\n");
+        // An older clone that has a made-up identity gets the host's at the next Start.
+        sandbox(fresh, "config", "user.name", "agent");
+        await ensureWorkspace(agent("identity"), SLUG, repo);
+        same("name after a Start", sandbox(fresh, "config", "--local", "--get", "user.name"), "Elio Test\n");
+        // A folder the user chose is left alone.
+        const own = join(tmp, "own-identity");
+        host(tmp, "clone", "--quiet", source, own);
+        await ensureWorkspace(agent("chosen-identity", { workspacePath: own }), SLUG, repo);
+        same("chosen folder has no local name", clonesOwnSettings(own).includes("Elio Test"), false);
+      } finally {
+        process.env.GIT_CONFIG_GLOBAL = crlfConfig;
+      }
+    },
+  ],
+  [
+    "no identity on the host: nothing is invented in the clone",
+    async () => {
+      const dir = await ensureWorkspace(agent("no-identity"), SLUG, repo);
+      same("clone's own settings", clonesOwnSettings(dir).includes("[user]"), false);
     },
   ],
   [
