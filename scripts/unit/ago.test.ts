@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ago } from "../../src/ui/kit";
+import { ago } from "../../src/ui/ago";
 
 const now = Date.parse("2026-01-10T12:00:00Z");
 const before = (seconds: number) => new Date(now - seconds * 1000).toISOString();
