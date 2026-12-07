@@ -45,6 +45,6 @@ HQ appelle le CLI `sbx` et lit sa sortie. sbx 0.48 a changé plusieurs sorties (
 ## Publier une version
 
 1. Incrémente `version` dans `package.json` et fusionne dans `main`.
-2. Depuis un `main` propre et à jour, crée un tag `vX.Y.Z` correspondant à la version et pousse-le : `git tag vX.Y.Z && git push origin vX.Y.Z`. Le workflow `.github/workflows/release.yml` construit le paquet et le publie sur npm (avec provenance).
+2. Depuis un `main` propre et à jour, crée un tag `vX.Y.Z` correspondant à la version et pousse-le : `git tag vX.Y.Z && git push origin vX.Y.Z`. Le workflow `.github/workflows/release.yml` construit le paquet et le publie sur npm.
 
 La publication utilise le secret de dépôt `NPM_TOKEN` (un token npm « Automation » du compte propriétaire du scope `@eliotourvieille`). Il ne faut pas lancer `npm publish` à la main : c'est le tag qui déclenche la publication.
