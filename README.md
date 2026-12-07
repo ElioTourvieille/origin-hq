@@ -16,9 +16,10 @@ Les agents font tourner **Claude Code** ou **Codex**. Tout s'exécute sur ta mac
 
 - **Une vraie équipe, pas un seul chat.** Le lead découpe le travail en petites tâches (une tâche, une branche, une PR) et les assigne. Les agents s'écrivent entre eux via HQ.
 - **Sûr par défaut.** Chaque agent travaille dans sa propre Docker Sandbox, une petite VM qui ne peut pas toucher au reste de ton ordinateur. Les sites web sont bloqués tant que tu ne les autorises pas.
-- **Tu gardes la main.** Tout ce dont un agent a besoin de ta part (une décision, une clé d'API, un site bloqué) apparaît dans **À traiter**. HQ ne fusionne jamais à ta place.
+- **Tu gardes la main.** Tout ce dont un agent a besoin de ta part (une décision, une clé d'API, un site bloqué) apparaît dans **À traiter**, avec un petit son et un compteur dans le titre de l'onglet. HQ ne fusionne jamais à ta place.
 - **Ton workflow.** Des pull requests sur GitHub, relues par CodeRabbit, Greptile, Copilot ou toi.
-- **Connaît ta stack.** Choisis tes outils (Next.js, Clerk, Stripe, Supabase…) et les agents reçoivent leurs skills d'agent officiels et l'accès à leurs docs.
+- **Connaît ta stack.** Choisis tes outils (Next.js, Clerk, Stripe, Supabase…) ou laisse HQ la **détecter depuis le `package.json`** du dépôt : les agents reçoivent leurs skills d'agent officiels et l'accès à leurs docs.
+- **De jour comme de nuit.** Thème Classique ou Nuit (ou Auto, qui suit ton système), dans Réglages → Projet.
 
 ## Installation en un coup d'œil
 
@@ -91,7 +92,7 @@ Pas besoin de tout installer à la main avant. HQ vérifie chaque élément et a
 4. **Les agents demandent quand ils sont bloqués.** Une question, un site bloqué ou une clé manquante apparaît dans **À traiter** et sur la carte de l'agent.
 5. **Tu relis et tu fusionnes.**
 
-Clique sur un agent pour ouvrir son panneau : son terminal en direct, un shell dans sa sandbox, sa tâche, ses messages et les sites qu'il a essayé de joindre. Fais glisser le bord du panneau pour l'élargir, ou agrandis-le. **Terminal** dans la barre du haut ouvre ton propre shell dans le dépôt ou dans le dossier d'un agent.
+Clique sur un agent pour ouvrir son panneau : son terminal en direct, un shell dans sa sandbox, sa tâche, ses messages et les sites qu'il a essayé de joindre. Fais glisser le bord du panneau pour l'élargir, ou agrandis-le. **Redémarrer** relance la session de l'agent sans recréer sa sandbox (utile après avoir changé ses variables d'app ou son rôle). Le copier-coller marche dans tous les terminaux, y compris sous Windows et Linux (Ctrl+C avec une sélection, Ctrl+Maj+C, Ctrl+V). **Terminal** dans la barre du haut ouvre ton propre shell dans le dépôt ou dans le dossier d'un agent.
 
 Plus de détails sur les workspaces, les sandboxes, les serveurs MCP, les variables d'app et ce que HQ enregistre : **[Comment ça marche](docs/how-it-works.md)**.
 
