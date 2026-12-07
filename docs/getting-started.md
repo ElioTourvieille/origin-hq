@@ -104,12 +104,7 @@ Astuce : ajoute un court `plan.md` (stack, fonctionnalités, phases) et pousse-l
 
 ## 6. Lancer HQ
 
-Origin HQ est distribué en interne via GitHub Packages. Une seule fois, configure le registre et connecte-toi (nom d'utilisateur : ton identifiant GitHub ; mot de passe : un token personnel avec le scope `read:packages`) :
-
-```bash
-npm config set @eliotourvieille:registry https://npm.pkg.github.com
-npm login --scope=@eliotourvieille --registry=https://npm.pkg.github.com
-```
+Origin HQ est publié sur npm : rien à configurer, il suffit d'avoir Node 20+.
 
 Depuis le dossier de ton projet :
 
@@ -147,7 +142,7 @@ Quand un agent a besoin d'un site que sa sandbox bloque (la doc d'un outil, une 
 | Le démarrage échoue avec une erreur de connexion Docker | Ta connexion a expiré : `sbx login`, puis **Revérifier**. |
 | Les agents ne peuvent pas pousser ni ouvrir de PR | Étape 4 (`sbx secret set github …`), et vérifie que le dépôt a un `origin` GitHub (étape 5). |
 | Un agent Codex attend sur « Do you trust this folder? » | Réponds-y une fois dans le terminal de l'agent. HQ ne répond jamais aux demandes de confiance à ta place. |
-| `npx` échoue avec une erreur 401 ou 404 | Refais la configuration du registre et le `npm login` de l'étape 6, avec un token qui a `read:packages`. |
+| `npx` lance une ancienne version | Utilise `npx @eliotourvieille/origin-hq@latest` : npx garde un cache et `@latest` force la dernière version. |
 | « Port 7420 is in use » | Un autre HQ tourne déjà. Arrête-le ou utilise `--port 7421`. |
 | Windows : `listen EACCES` | Windows a réservé ce port. Utilise `--port 8420`. |
 

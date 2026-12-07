@@ -23,4 +23,4 @@ Les bugs de Docker Sandboxes lui-même doivent aussi être signalés à Docker. 
 
 ## Versions prises en charge
 
-Seule la dernière version publiée sur GitHub Packages reçoit les correctifs de sécurité. Mets à jour avec `npx @eliotourvieille/origin-hq@latest`.
+Seule la dernière version publiée sur npm reçoit les correctifs de sécurité. Mets à jour avec `npx @eliotourvieille/origin-hq@latest`.

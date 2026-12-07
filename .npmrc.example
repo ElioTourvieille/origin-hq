@@ -1,3 +1,0 @@
-# À copier dans ~/.npmrc (jamais dans le dépôt). Token personnel GitHub avec le droit read:packages.
-@eliotourvieille:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=GITHUB_TOKEN_ICI

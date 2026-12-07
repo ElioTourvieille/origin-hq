@@ -24,26 +24,14 @@ Les agents font tourner **Claude Code** ou **Codex**. Tout s'exécute sur ta mac
 
 | Étape | Commande | Quand |
 | --- | --- | --- |
-| 1. Token GitHub | Crée un [token classic](https://github.com/settings/tokens) avec le scope `read:packages` | Une fois |
-| 2. Registre | `npm config set @eliotourvieille:registry https://npm.pkg.github.com` | Une fois par machine |
-| 3. Connexion | `npm login --scope=@eliotourvieille --registry=https://npm.pkg.github.com` (identifiant GitHub + token en mot de passe) | Une fois par machine |
-| 4. Accès git aux skills | `gh auth setup-git` | Une fois par machine |
-| 5. Lancer | `cd mon-projet && npx @eliotourvieille/origin-hq@latest` | À chaque session |
+| 1. Accès git aux skills | `gh auth setup-git` | Une fois par machine |
+| 2. Lancer | `cd mon-projet && npx @eliotourvieille/origin-hq@latest` | À chaque session |
 
 Ensuite, tout se passe dans le navigateur (port 7420 par défaut). Pour arrêter HQ, `Ctrl+C` dans le terminal : les agents continuent de tourner dans tmux.
 
 ## Démarrage rapide
 
-Depuis un dépôt git qui a un remote GitHub. Origin HQ est distribué en interne via GitHub Packages : avant le premier lancement, configure le registre et connecte-toi une fois.
-
-```bash
-npm config set @eliotourvieille:registry https://npm.pkg.github.com
-npm login --scope=@eliotourvieille --registry=https://npm.pkg.github.com
-```
-
-Pour `npm login`, utilise ton identifiant GitHub comme nom d'utilisateur et, comme mot de passe, un [token personnel](https://github.com/settings/tokens) (classic) avec le scope `read:packages`. Tu dois aussi avoir accès au dépôt GitHub ElioTourvieille/origin-hq.
-
-Puis lance HQ :
+Depuis un dépôt git qui a un remote GitHub. Origin HQ est publié sur npm : aucune configuration de registre ni connexion n'est nécessaire.
 
 ```bash
 npx @eliotourvieille/origin-hq@latest
@@ -76,7 +64,7 @@ origin-hq --repo <path>   le dépôt à gérer (par défaut : le dossier courant
           --version, --help
 ```
 
-Tu l'utilises souvent ? `npm install -g @eliotourvieille/origin-hq` (il faut la même configuration du registre et le même `npm login`), puis lance `origin-hq` dans n'importe quel dépôt.
+Tu l'utilises souvent ? `npm install -g @eliotourvieille/origin-hq`, puis lance `origin-hq` dans n'importe quel dépôt.
 
 ## Prérequis
 
@@ -119,7 +107,7 @@ Plus de détails sur les workspaces, les sandboxes, les serveurs MCP, les variab
 | La connexion d'un CLI dans une sandbox ouvre le navigateur, puis échoue sur `localhost:<port>` | Clique sur **Rediriger le port** dans le panneau de l'agent, puis recharge la page. |
 | L'état d'un agent ne change jamais | La sandbox ne peut pas joindre HQ. `sbx policy ls` doit montrer `localhost:<port>` et `host.docker.internal:<port>` autorisés ; HQ les ajoute au démarrage. |
 | « Port 7420 is in use » | Un autre HQ tourne déjà. Arrête-le, ou utilise `--port 7421`. |
-| `npm error 401` ou `404` sur `@eliotourvieille/origin-hq` | Tu n'es pas connecté à GitHub Packages, ou ton token n'a pas `read:packages`. Refais `npm login --scope=@eliotourvieille --registry=https://npm.pkg.github.com`. |
+| `npx` lance une ancienne version | npx garde un cache : lance `npx @eliotourvieille/origin-hq@latest` (avec `@latest`) ou `npm cache clean --force`. |
 | Windows : `listen EACCES` au démarrage | Windows a réservé ce port. Utilise `--port 8420`. |
 | `posix_spawnp failed` à l'ouverture d'un terminal | Lance `npx clear-npx-cache`, puis `npx @eliotourvieille/origin-hq@latest`. |
 
@@ -139,4 +127,4 @@ Code : [MIT](LICENSE). Basé sur [JSM HQ](https://github.com/jsmastery-pro/jsm-h
 ## Mettre à jour et publier une version
 
 - **Utilisateurs :** `npx @eliotourvieille/origin-hq@latest` récupère toujours la dernière version publiée.
-- **Mainteneurs :** monte `version` dans `package.json`, committe, puis `git tag vX.Y.Z && git push origin vX.Y.Z`. Le workflow `Release` vérifie que le tag correspond à la version, lance les tests et publie le paquet sur GitHub Packages. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Mainteneurs :** monte `version` dans `package.json`, committe, puis `git tag vX.Y.Z && git push origin vX.Y.Z`. Le workflow `Release` vérifie que le tag correspond à la version, lance les tests et publie le paquet sur npm. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
