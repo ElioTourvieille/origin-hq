@@ -2,6 +2,8 @@ import { useState } from "react";
 import { t } from "../../i18n";
 import { DEFAULT_OFFICE_NAME, OFFICE_NAME_MAX } from "../../data/names";
 import { FONT_STYLES, savedFont, setFont, type FontStyle } from "../../theme/fonts";
+import { playChime, setSoundEnabled, soundEnabled } from "../../store/alerts";
+import { THEME_CHOICES, savedThemeChoice, setThemeChoice, type ThemeChoice } from "../../theme/theme";
 import { officeActions, useOffice } from "../../store/office";
 import { Field, SectionTitle } from "../kit";
 import { CommitInput, Toggle } from "./controls";
@@ -12,10 +14,42 @@ const FONT_TEXT = {
   mono: [t("settings.project.font.mono"), t("settings.project.font.monoHint")],
 } as const satisfies Record<FontStyle, readonly [string, string]>;
 
+const THEME_TEXT = {
+  auto: [t("settings.project.theme.auto"), t("settings.project.theme.autoHint")],
+  classic: [t("settings.project.theme.classic"), t("settings.project.theme.classicHint")],
+  night: [t("settings.project.theme.night"), t("settings.project.theme.nightHint")],
+} as const satisfies Record<ThemeChoice, readonly [string, string]>;
+
+function ThemePicker() {
+  const [choice, setChoice] = useState(savedThemeChoice);
+  return (
+    <section className="border-[3px] border-line bg-paper p-3">
+      <SectionTitle>{t("settings.project.themeTitle")}</SectionTitle>
+      <Field label={t("settings.project.themeLabel")} hint={t("settings.project.themeHint")}>
+        <select
+          className="field w-[320px]"
+          value={choice}
+          onChange={(e) => {
+            const next = e.target.value as ThemeChoice;
+            setThemeChoice(next);
+            setChoice(next);
+          }}
+        >
+          {THEME_CHOICES.map((th) => (
+            <option key={th.id} value={th.id}>
+              {THEME_TEXT[th.id][0]} · {THEME_TEXT[th.id][1]}
+            </option>
+          ))}
+        </select>
+      </Field>
+    </section>
+  );
+}
+
 function FontPicker() {
   const [font, setCurrent] = useState(savedFont);
   return (
-    <section className="border-[3px] border-ink bg-white p-3">
+    <section className="border-[3px] border-line bg-paper p-3">
       <SectionTitle>{t("settings.project.fontTitle")}</SectionTitle>
       <Field label={t("settings.project.fontLabel")} hint={t("settings.project.fontHint")}>
         <select
@@ -38,13 +72,39 @@ function FontPicker() {
   );
 }
 
+function SoundPicker() {
+  const [on, setOn] = useState(soundEnabled);
+  return (
+    <section className="border-[3px] border-line bg-paper p-3">
+      <SectionTitle>{t("settings.project.soundTitle")}</SectionTitle>
+      <Field label={t("settings.project.soundLabel")} hint={t("settings.project.soundHint")}>
+        <div className="flex items-center gap-3">
+          <Toggle
+            checked={on}
+            label={t("settings.project.soundToggle")}
+            onChange={(v) => {
+              setSoundEnabled(v);
+              setOn(v);
+            }}
+          />
+          <button className="btn text-[14px]" onClick={() => playChime()}>
+            {t("settings.project.soundTest")}
+          </button>
+        </div>
+      </Field>
+    </section>
+  );
+}
+
 export function ProjectSettings() {
   const project = useOffice((s) => s.snap?.config.project);
   if (!project) return null;
   return (
     <div className="flex flex-col gap-5">
+      <ThemePicker />
       <FontPicker />
-      <section className="grid grid-cols-2 gap-3 border-[3px] border-ink bg-white p-3">
+      <SoundPicker />
+      <section className="grid grid-cols-2 gap-3 border-[3px] border-line bg-paper p-3">
         <div className="col-span-2">
           <SectionTitle>{t("settings.project.title")}</SectionTitle>
         </div>

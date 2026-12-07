@@ -53,11 +53,11 @@ export function McpSettings() {
             {t("settings.mcp.refresh")}
           </button>
         </div>
-        {mcp.error && <p className="mb-2 border-[3px] border-orange bg-[#fff1d6] px-3 py-1.5 text-[13px]">{mcp.error}</p>}
+        {mcp.error && <p className="mb-2 border-[3px] border-orange bg-warn-soft px-3 py-1.5 text-[13px]">{mcp.error}</p>}
         {servers.length === 0 ? (
           <p className="text-[13px] text-muted">{t("settings.mcp.noServers")}</p>
         ) : (
-          <div className="border-[3px] border-ink bg-white">
+          <div className="border-[3px] border-line bg-paper">
             {servers.map((s) => {
               const [label, color] = STATUS[s.status] ?? [s.status, "#83769c"];
               return (
@@ -106,8 +106,8 @@ export function McpSettings() {
           </div>
         )}
         {signingIn && (
-          <div className="mt-2 border-[3px] border-ink">
-            <div className="flex items-center justify-between bg-navy px-2 py-1 text-[13px] text-cream">
+          <div className="mt-2 border-[3px] border-line">
+            <div className="flex items-center justify-between bg-navy px-2 py-1 text-[13px] text-snow">
               <span>{t("settings.mcp.signingIn", { name: signingIn })}</span>
               <button className="text-[12px] underline" onClick={() => setSigningIn(null)}>
                 {t("settings.mcp.hide")}
@@ -126,7 +126,7 @@ export function McpSettings() {
           {sandboxed.length === 0 ? (
             <p className="text-[13px] text-muted">{t("settings.mcp.allLocal")}</p>
           ) : (
-            <table className="w-full border-[3px] border-ink bg-white text-[14px]">
+            <table className="w-full border-[3px] border-line bg-paper text-[14px]">
               <thead>
                 <tr className="bg-cream-2 text-left">
                   <th className="px-3 py-1.5">{t("settings.mcp.server")}</th>
@@ -158,7 +158,7 @@ export function McpSettings() {
           )}
           {team.some((a) => a.mode === "local") && <p className="mt-1 text-[12px] text-muted">{t("settings.mcp.localNotListed")}</p>}
           {stuck.map(({ agent, name }) => (
-            <p key={`${agent.id}-${name}`} className="mt-2 flex flex-wrap items-center gap-2 border-[3px] border-ink bg-[#fff1d6] px-3 py-1.5 text-[13px]">
+            <p key={`${agent.id}-${name}`} className="mt-2 flex flex-wrap items-center gap-2 border-[3px] border-line bg-warn-soft px-3 py-1.5 text-[13px]">
               <span className="flex-1">
                 {t("settings.mcp.stuck.before", { agent: agent.name })} <b>{name}</b>
                 {t("settings.mcp.stuck.after")}
@@ -176,7 +176,7 @@ export function McpSettings() {
         </section>
       )}
 
-      <section className="border-[3px] border-ink bg-white p-3">
+      <section className="border-[3px] border-line bg-paper p-3">
         <SectionTitle>{t("settings.mcp.addTitle")}</SectionTitle>
         {suggestions.length > 0 && (
           <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[13px]">

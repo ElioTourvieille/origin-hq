@@ -96,7 +96,7 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
       </div>
 
       {agent.mode === "local" && (
-        <p className="border-[3px] border-orange bg-[#fff1d6] px-3 py-2 text-[14px]">
+        <p className="border-[3px] border-orange bg-warn-soft px-3 py-2 text-[14px]">
           {t("settings.sandbox.localWarning", { name: agent.name })}
         </p>
       )}
@@ -105,7 +105,7 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
 
       <ResourcesSection agent={agent} status={status} team={snap.config.team} machine={snap.setup.machine} />
 
-      <section className="border-[3px] border-ink bg-white p-3">
+      <section className="border-[3px] border-line bg-paper p-3">
         <div className="flex items-center justify-between">
           <SectionTitle>{t("settings.sandbox.networkTitle", { name: agent.name })}</SectionTitle>
           <button className="btn mb-2 px-2 text-[12px]" onClick={copyToAll} title={t("settings.sandbox.copyAllHint")}>
@@ -124,7 +124,7 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
             <ChipList items={sb.deny} onChange={(deny) => update({ deny })} placeholder={"*.googleapis.com"} validate={isDomain} />
           </Field>
         </div>
-        {state?.syncError && <p className="mt-2 border-2 border-red bg-[#ffe1ea] px-2 py-1 text-[13px] text-red">sbx: {state.syncError}</p>}
+        {state?.syncError && <p className="mt-2 border-2 border-red bg-danger-soft px-2 py-1 text-[13px] text-red">sbx: {state.syncError}</p>}
         <div className="mt-3">
           <div className="mb-1 text-[13px] font-semibold">{live ? t("settings.sandbox.rulesLive") : t("settings.sandbox.rulesDemo")}</div>
           {!sandboxExists ? (
@@ -134,7 +134,7 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
               {state?.rules.length === 0 && <li className="text-[12px] text-muted">{t("settings.sandbox.noRules")}</li>}
               {state?.rules.map((r) =>
                 r.resources.map((res) => (
-                  <li key={`${r.id}-${res}`} className="chip font-term text-[14px]" style={{ ["--c" as string]: r.decision === "allow" ? "#c8f5d2" : "#ffd0dc" }} title={t("settings.sandbox.ruleTitle", { decision: r.decision === "allow" ? t("settings.sandbox.ruleAllow") : t("settings.sandbox.ruleDeny"), source: SOURCE[r.source] })}>
+                  <li key={`${r.id}-${res}`} className="chip font-term text-[14px]" style={{ background: r.decision === "allow" ? "var(--color-ok-soft)" : "var(--color-danger-soft)" }} title={t("settings.sandbox.ruleTitle", { decision: r.decision === "allow" ? t("settings.sandbox.ruleAllow") : t("settings.sandbox.ruleDeny"), source: SOURCE[r.source] })}>
                     {r.decision === "allow" ? "✓" : "✗"} {res} <span className="text-[11px] text-muted">{SOURCE[r.source]}</span>
                   </li>
                 )),
@@ -144,7 +144,7 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
         </div>
       </section>
 
-      <section className="border-[3px] border-ink bg-white p-3">
+      <section className="border-[3px] border-line bg-paper p-3">
         <SectionTitle>{t("settings.sandbox.keysOnly", { name: agent.name })}</SectionTitle>
         <p className="mb-2 text-[13px] text-muted">
           {t("settings.sandbox.keysOnlyIntro.before", { name: agent.name })}{" "}
@@ -158,26 +158,26 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
         />
       </section>
 
-      <section className="border-[3px] border-ink bg-white p-3">
+      <section className="border-[3px] border-line bg-paper p-3">
         <SectionTitle>{t("settings.sandbox.envTitle")}</SectionTitle>
         <p className="mb-2 text-[13px] text-muted">
           {t("settings.sandbox.envIntro.before")} <code className="font-term text-[15px]">{"KEY=value"}</code> {t("settings.sandbox.envIntro.after")}
         </p>
         <div className="flex items-center gap-2">
-          <code className="min-w-0 flex-1 truncate border-2 border-ink bg-cream px-2 py-0.5 font-term text-[16px]" title={state?.envFile.path}>
+          <code className="min-w-0 flex-1 truncate border-2 border-line bg-cream px-2 py-0.5 font-term text-[16px]" title={state?.envFile.path}>
             {state?.envFile.path ?? "—"}
           </code>
           <button className="btn text-[13px]" onClick={() => officeActions.openEnvFile(agent.id)}>
             {state?.envFile.exists ? t("settings.sandbox.open") : t("settings.sandbox.createOpen")}
           </button>
         </div>
-        <p className="mt-2 text-[12px] font-semibold text-[#a35d00]">{t("settings.sandbox.envWarning")}</p>
+        <p className="mt-2 text-[12px] font-semibold text-warn">{t("settings.sandbox.envWarning")}</p>
       </section>
 
       <h3 className="-mb-2 mt-2 text-[18px] font-bold">{t("settings.sandbox.machine")}</h3>
       <p className="-mt-3 text-[13px] text-muted">{t("settings.sandbox.machineNote")}</p>
 
-      <section className="border-[3px] border-ink bg-white p-3">
+      <section className="border-[3px] border-line bg-paper p-3">
         <SectionTitle>{t("settings.sandbox.basePolicy")}</SectionTitle>
         <p className="text-[15px]">{BASE[sbx.basePolicy]}</p>
         <p className="mt-1 text-[12px] text-muted">
@@ -191,14 +191,14 @@ export function SandboxSettingsTab({ initialAgentId }: { initialAgentId?: string
         </p>
       </section>
 
-      <section className="border-[3px] border-ink bg-white p-3">
+      <section className="border-[3px] border-line bg-paper p-3">
         <SectionTitle>{t("settings.sandbox.upstreamProxy")}</SectionTitle>
         <Field label={t("settings.sandbox.proxyUrl")} hint={t("settings.sandbox.proxyHint")}>
           <CommitInput className="field font-term text-[17px]" value={sbx.proxy ?? ""} placeholder={"http://proxy.internal:3128"} onCommit={(v) => officeActions.setProxy(v.trim() || null)} />
         </Field>
       </section>
 
-      <section className="border-[3px] border-ink bg-white p-3">
+      <section className="border-[3px] border-line bg-paper p-3">
         <SectionTitle>{t("settings.sandbox.keysAll")}</SectionTitle>
         <KeyEditor keys={sbx.globalKeys} onSet={(service, value) => officeActions.setSecret(null, service, value)} onRemove={(service) => officeActions.removeSecret(null, service)} />
       </section>

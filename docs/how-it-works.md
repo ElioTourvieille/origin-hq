@@ -27,7 +27,7 @@ Les nouvelles équipes reçoivent des noms tirés de The Office : Michael est le
 
 ## Workspaces et sessions
 
-- **Sa propre copie du dépôt.** Chaque agent reçoit un clone complet dans `~/.originhq/<project>/<agent>/`. Ton propre dossier de travail n'est jamais touché.
+- **Sa propre copie du dépôt.** Chaque agent reçoit un clone complet dans `~/.originhq/<project>/<agent>/`. Ton propre dossier de travail n'est jamais touché. Si ton dépôt est un fork, `gh` dans ce clone vise le fork (ton `origin`) et non le dépôt d'origine : les PRs des agents s'ouvrent sur ton fork.
 - **Ses instructions.** HQ écrit `.originhq-role.md` dans ce dossier : le rôle de l'agent (le texte du ROLE.md de Réglages → Équipe), l'équipe, les règles et ses outils. HQ y ajoute aussi ses hooks et sa config MCP, et garde tout cela hors de git. Si le dossier a son propre `ROLE.md`, HQ l'inclut et ne l'écrase jamais.
 - **Sa session.** Sur macOS et Linux, chaque agent tourne dans une session tmux nommée `hq-<project>-<agent>` : les agents continuent donc de travailler si tu fermes HQ ou le navigateur. Tu peux en observer un depuis n'importe quel terminal avec `tmux attach -t hq-<project>-<agent>`, ou ouvrir son panneau dans HQ.
 
@@ -68,6 +68,7 @@ Chaque agent en mode Sandbox tourne dans sa propre [Docker Sandbox](https://docs
 - **Redimensionne n'importe quel panneau.** Fais glisser le bord gauche d'un panneau pour l'élargir (HQ retient la largeur dans ce navigateur ; double-clique sur le bord pour la réinitialiser), ou clique sur le bouton carré pour remplir l'écran. Les terminaux se redimensionnent avec lui, ce qui permet aux outils plein écran qui ont besoin de plus de lignes de tenir.
 - **Onglet Shell.** Un shell dans la sandbox de l'agent (ou dans son dossier en mode Local), à côté de l'agent.
 - **Terminal** (barre du haut). Ton propre shell sur cette machine, hors sandbox : dans ton dépôt, le dossier d'un agent, ou n'importe quel dossier que tu saisis. Fais attention dans le dossier d'un agent pendant qu'il travaille : c'est la même copie du dépôt que celle qu'il modifie.
+- **Copier-coller.** Sur Mac, utilise Cmd+C et Cmd+V. Sous Windows et Linux, Ctrl+C copie quand du texte est sélectionné (sinon il arrête le programme en cours, comme d'habitude), Ctrl+Maj+C copie toujours, et Ctrl+V colle.
 - **Les liens** dans n'importe quel terminal s'ouvrent dans un nouvel onglet quand tu cliques dessus, y compris les longues URL qui passent à la ligne suivante. Si ton navigateur bloque le nouvel onglet, HQ copie le lien à la place.
 - **Ouverture du navigateur.** Les outils d'une sandbox qui ouvrent une page web (par exemple la connexion d'un CLI) l'ouvrent dans ton navigateur, si ce site est autorisé pour la sandbox. Sinon, l'outil affiche le lien : clique dessus dans le terminal.
 - **Ports.** Quand un programme de l'onglet Shell affiche une adresse `localhost:<port>`, HQ propose de **Rediriger le port** : `localhost:<port>` sur ta machine atteint alors la sandbox. Les connexions de CLI qui redirigent ton navigateur vers `localhost` en ont besoin. Tu peux aussi rediriger n'importe quel port, et arrêter la redirection, dans l'onglet **Sandbox** de l'agent. Le programme dans la sandbox doit écouter sur toutes les adresses (`0.0.0.0`), pas seulement `127.0.0.1`.
@@ -86,6 +87,8 @@ Marque une demande comme **Terminé** (avec une note facultative) ou choisis **I
 ## Ta stack
 
 Facultatif. Dans Réglages → Stack (ou pendant l'accueil), choisis ce que le projet utilise : frameworks, plus des outils d'authentification, de paiement, de base de données, d'analytics et de sécurité. Tu peux aussi ajouter les tiens sous « Autre ».
+
+Pour un dépôt existant, **Détecter depuis le dépôt** lit `package.json` (et les packages de workspace dans un monorepo) et propose ce qu'il trouve, comme Next.js dans `apps/web`, Clerk ou Stripe. Il ne remplit que ce que tu n'as pas encore choisi, et n'enregistre rien tant que tu n'appuies pas sur Ajouter.
 
 - Les agents voient la stack dans leurs instructions.
 - Les skills d'agent officiels de chaque outil sont installés dans les dossiers des agents (`.claude/skills`, `.agents/skills`), hors de git.
@@ -113,7 +116,7 @@ Décocher un serveur prend effet quand la sandbox de cet agent est recréée, ca
 
 ## Variables d'app et clés
 
-- **Les variables d'app** (Réglages → Sandbox → Variables de l'app) deviennent des variables d'environnement dans la session de l'agent et dans son onglet Shell. Ce n'est pas un fichier `.env` dans le projet. Les agents connaissent les noms, jamais les valeurs. Redémarre l'agent après les avoir modifiées.
+- **Les variables d'app** (Réglages → Sandbox → Variables de l'app) deviennent des variables d'environnement dans la session de l'agent et dans son onglet Shell. Ce n'est pas un fichier `.env` dans le projet. Les agents connaissent les noms, jamais les valeurs. Appuie sur **Redémarrer** dans le panneau de l'agent après les avoir modifiées.
 - **Les clés de service** (Réglages → Sandbox) vont dans le magasin de secrets de Docker Sandboxes. Le proxy d'une sandbox ajoute la clé aux requêtes correspondantes, si bien que la clé elle-même n'entre jamais dans la VM.
 
 HQ ne stocke jamais les valeurs des clés et ne lit jamais tes fichiers d'env.
@@ -123,9 +126,11 @@ HQ ne stocke jamais les valeurs des clés et ne lit jamais tes fichiers d'env.
 | Réglage | Où | S'applique |
 | --- | --- | --- |
 | Nom du bureau (l'enseigne au mur) | Réglages → Projet | Tout de suite, pour tout le monde sur le projet |
-| Police : Pixel, Clean ou Mono | Réglages → Projet | Tout de suite, dans ce navigateur uniquement. Le bureau lui-même reste en pixel. |
+| Thème : Auto, Classique ou Nuit (Auto suit le mode clair ou sombre de ton système ; un thème recolore le bureau et les panneaux) | Réglages → Projet | Tout de suite, dans ce navigateur uniquement |
+| Police : Pixel, Net ou Mono | Réglages → Projet | Tout de suite, dans ce navigateur uniquement. Le bureau lui-même reste en pixel. |
+| Son quand un agent a besoin de toi (activé par défaut ; le titre de l'onglet indique aussi combien attendent) | Réglages → Projet | Tout de suite, dans ce navigateur uniquement |
 | Outil de revue | Réglages → Workflow | Tout de suite |
-| Agents, rôles, CLI, mode | Réglages → Équipe | Au prochain démarrage de l'agent |
+| Agents, rôles, CLI, mode | Réglages → Équipe | Au prochain démarrage de l'agent, ou appuie sur **Redémarrer** dans son panneau |
 | CPU et mémoire | Réglages → Sandbox | Après **Recréer la sandbox** |
 | Serveurs MCP par agent | Réglages → MCP | Tout de suite pour les nouveaux serveurs |
 

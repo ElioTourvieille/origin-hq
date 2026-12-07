@@ -132,7 +132,7 @@ Un agent avec un badge rouge **Attend une réponse** t'attend. Clique dessus et 
 
 Pour donner des serveurs MCP aux agents (Supabase, Stripe, le tien…), va dans **Réglages → MCP** : ajoute le serveur, connecte-toi s'il le demande, et coche les agents qui doivent l'avoir.
 
-Quand un agent a besoin d'un site que sa sandbox bloque (la doc d'un outil, une API), il demande au lieu de deviner : son panneau affiche le domaine et la raison, avec **Autoriser pour cet agent / Autoriser pour tout le monde / Refuser**. Pour autoriser d'avance les docs de ta stack, va dans **Réglages → Stack → Accès réseau**.
+Quand un agent a besoin d'un site que sa sandbox bloque (la doc d'un outil, une API), il demande au lieu de deviner : son panneau affiche le domaine et la raison, avec **Autoriser pour cet agent / Autoriser pour tout le monde / Refuser**. Pour autoriser d'avance les docs de ta stack, va dans **Réglages → Stack → Accès réseau**. Si plusieurs sandboxes ont bloqué des sites, **À traiter → Autoriser tous les sites bloqués** les autorise d'un coup, chacun seulement pour l'agent qui l'a demandé, après une confirmation qui les liste.
 
 ## Un problème ?
 

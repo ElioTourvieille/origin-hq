@@ -3,6 +3,8 @@ import { t } from "../../i18n";
 import {
   EMPTY_STACK,
   frameworks,
+  mergeStack,
+  stackAdditions,
   STACK_CATEGORIES,
   stackDomains,
   stackKeys,
@@ -34,6 +36,8 @@ export function StackSettings() {
         {t("settings.stack.intro")}
       </p>
 
+      <Detect stack={stack} save={save} />
+
       <Frameworks stack={stack} save={save} />
 
       <section>
@@ -52,7 +56,7 @@ export function StackSettings() {
           <section>
             <SectionTitle>{t("settings.stack.whatAgentsRead")}</SectionTitle>
             <p className="mb-2 text-[13px] text-muted">{t("settings.stack.whatAgentsReadNote")}</p>
-            <pre className="m-0 whitespace-pre-wrap border-[3px] border-ink bg-navy-2 p-3 font-term text-[16px] leading-tight text-[#dfe6ff]">{stackRoleMd(stack)}</pre>
+            <pre className="m-0 whitespace-pre-wrap border-[3px] border-line bg-navy-2 p-3 font-term text-[16px] leading-tight text-[#dfe6ff]">{stackRoleMd(stack)}</pre>
           </section>
           <div>
             <button className="btn text-[13px]" onClick={() => officeActions.updateStack(null)}>
@@ -62,6 +66,46 @@ export function StackSettings() {
         </>
       )}
     </div>
+  );
+}
+
+/** « Détecter depuis le dépôt » : what the package.json files say, added only where nothing is chosen (issue #33). */
+function Detect({ stack, save }: { stack: StackConfig; save: (s: StackConfig) => void }) {
+  const found = useOffice((s) => s.stackDetected);
+  const [asked, setAsked] = useState(false);
+  const adds = found ? stackAdditions(stack, found) : [];
+  return (
+    <section className="flex flex-wrap items-center gap-2 border-[3px] border-line bg-paper px-3 py-2 text-[13px]">
+      <button
+        className="btn px-2 text-[13px]"
+        onClick={() => {
+          setAsked(true);
+          officeActions.detectStack();
+        }}
+      >
+        {t("settings.stack.detect")}
+      </button>
+      <span className="min-w-0 flex-1 text-muted">
+        {!asked
+          ? t("settings.stack.detectHint")
+          : !found
+            ? t("settings.stack.detectReading")
+            : adds.length
+              ? t("settings.stack.detectFound", { list: adds.join(", ") })
+              : t("settings.stack.detectNothing")}
+      </span>
+      {asked && found && adds.length > 0 && (
+        <button
+          className="btn px-2 text-[13px]"
+          onClick={() => {
+            save(mergeStack(stack, found));
+            setAsked(false);
+          }}
+        >
+          {t("settings.stack.detectAdd")}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -85,7 +129,7 @@ function Frameworks({ stack, save }: { stack: StackConfig; save: (s: StackConfig
       {stack.frameworks.length > 0 && (
         <div className="flex flex-col gap-2">
           {stack.frameworks.map((f, i) => (
-            <div key={f.id} className="grid grid-cols-[150px_1fr_1fr] items-end gap-2 border-[3px] border-ink bg-white px-3 py-2">
+            <div key={f.id} className="grid grid-cols-[150px_1fr_1fr] items-end gap-2 border-[3px] border-line bg-paper px-3 py-2">
               <b className="pb-2 text-[15px]">{f.id === "other" ? t("settings.stack.other") : stackTool(f.id)?.name}</b>
               {f.id === "other" ? (
                 <Field label={t("settings.stack.name")}>
@@ -121,7 +165,7 @@ function ToolRow({ category, label, hint, stack, save }: { category: StackCatego
     save({ ...stack, tools });
   };
   return (
-    <div className="grid grid-cols-[150px_220px_1fr] items-center gap-3 border-[3px] border-ink bg-white px-3 py-2">
+    <div className="grid grid-cols-[150px_220px_1fr] items-center gap-3 border-[3px] border-line bg-paper px-3 py-2">
       <div>
         <b className="text-[15px]">{label}</b>
         <div className="text-[12px] text-muted">{hint}</div>
@@ -199,7 +243,7 @@ function Access({ stack, sandboxed }: { stack: StackConfig; sandboxed: string[] 
         {t("settings.stack.networkIntro.before")}<i>{"request_access"}</i>
         {t("settings.stack.networkIntro.after")}
       </p>
-      <div className="border-[3px] border-ink bg-white">
+      <div className="border-[3px] border-line bg-paper">
         {domains.map((d) => {
           const done = allowedForAll(d.domain);
           return (

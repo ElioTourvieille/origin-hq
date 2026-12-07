@@ -45,7 +45,7 @@ export function AgentDrawer({ id, initialTab }: { id: string; initialTab?: Agent
         <AccessCard request={access} agent={agent} />
       ) : (
         status.note && (
-          <div className={`border-b-[3px] border-ink px-3 py-1.5 text-[14px] ${status.state === "needs-input" ? "bg-[#ffe1ea] text-red" : "bg-cream-2"}`}>
+          <div className={`border-b-[3px] border-line px-3 py-1.5 text-[14px] ${status.state === "needs-input" ? "bg-danger-soft text-red" : "bg-cream-2"}`}>
             {status.note}
             {status.state === "needs-input" && <span className="ml-2 text-muted">{t("drawer.agent.answerInTerminal")}</span>}
           </div>
@@ -53,7 +53,7 @@ export function AgentDrawer({ id, initialTab }: { id: string; initialTab?: Agent
       )}
       <BlockedRequests agent={agent} />
       <PortBanner agent={agent} status={status} />
-      <div className="border-b-[3px] border-ink px-3 py-2">
+      <div className="border-b-[3px] border-line px-3 py-2">
         <Tabs
           value={tab}
           onChange={setTab}
@@ -93,7 +93,7 @@ function ShellTab({ agent, status }: { agent: AgentConfig; status: AgentStatus }
     return <div className="p-4 text-[14px] text-muted">{t("drawer.agent.shellStartFirst", { name: agent.name, where: agent.mode === "sandbox" ? t("drawer.agent.whereSandbox") : t("drawer.agent.whereFolder") })}</div>;
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 border-b-[3px] border-ink bg-cream-2 px-3 py-1 text-[12px] text-muted">
+      <div className="flex items-center gap-2 border-b-[3px] border-line bg-cream-2 px-3 py-1 text-[12px] text-muted">
         <span className="min-w-0 flex-1 truncate">
           {t(agent.mode === "sandbox" ? "drawer.agent.shellInSandbox" : "drawer.agent.shellInFolder", { name: agent.name })}
         </span>
@@ -130,7 +130,7 @@ function BlockedRequests({ agent }: { agent: AgentConfig }) {
   };
   const shown = open ? approvals : approvals.slice(0, 3);
   return (
-    <div className="border-b-[3px] border-ink bg-[#fff1d6] px-3 py-1.5 text-[13px]">
+    <div className="border-b-[3px] border-line bg-warn-soft px-3 py-1.5 text-[13px]">
       <div className="flex items-center gap-2">
         <b className="flex-1">
           {t("drawer.agent.blockedBySandbox", { n: approvals.length })}
@@ -177,7 +177,7 @@ function BlockedRequests({ agent }: { agent: AgentConfig }) {
 /** The agent asked (request_access) to reach a domain its sandbox blocks. */
 function AccessCard({ request, agent }: { request: AccessRequest; agent: AgentConfig }) {
   return (
-    <div className="border-b-[3px] border-ink bg-[#ffe1ea] px-3 py-2">
+    <div className="border-b-[3px] border-line bg-danger-soft px-3 py-2">
       <div className="text-[14px] text-red">
         <b>{agent.name}</b> {t("drawer.agent.wantsToReach")} <b className="font-term text-[17px]">{request.domain}</b>
       </div>
@@ -204,7 +204,7 @@ function SessionBar({ agent, status }: { agent: AgentConfig; status: AgentStatus
   const s = status.session;
   const live = useOffice((st) => st.live);
   return (
-    <div className="flex items-center gap-2 border-b-[3px] border-ink bg-cream px-3 py-1.5 text-[13px]">
+    <div className="flex items-center gap-2 border-b-[3px] border-line bg-cream px-3 py-1.5 text-[13px]">
       <span className={`chip chip-dot ${s.state === "starting" ? "blink" : ""}`} style={{ ["--c" as string]: SESSION_COLOR[s.state] }}>
         {t(`drawer.agent.session.${s.state}`)}
       </span>
@@ -214,6 +214,15 @@ function SessionBar({ agent, status }: { agent: AgentConfig; status: AgentStatus
       {s.workspace && live && (
         <button className="btn px-2 text-[12px]" onClick={() => officeActions.openWorkspace(agent.id)} title={t("drawer.agent.openFolderHint")}>
           {t("drawer.agent.openFolder")}
+        </button>
+      )}
+      {s.state === "running" && (
+        <button
+          className="btn px-2 text-[12px]"
+          onClick={() => officeActions.restartAgent(agent.id)}
+          title={t(agent.mode === "sandbox" ? "drawer.agent.restartHintSandbox" : "drawer.agent.restartHint", { name: agent.name, cli: CLI_LABEL[agent.cli] })}
+        >
+          {t("drawer.agent.restart")}
         </button>
       )}
       {s.state === "running" || s.state === "starting" ? (
@@ -448,7 +457,7 @@ function MessagesTab({ snap, agent }: { snap: OfficeSnapshot; agent: AgentConfig
             const out = m.fromId === agent.id;
             const other = who(out ? m.toId : m.fromId);
             return (
-              <li key={m.id} className={`border-2 border-ink px-2.5 py-1.5 ${out ? "ml-8 bg-white" : "mr-8 bg-cream-2"}`}>
+              <li key={m.id} className={`border-2 border-line px-2.5 py-1.5 ${out ? "ml-8 bg-paper" : "mr-8 bg-cream-2"}`}>
                 <div className="flex items-center gap-1.5 text-[13px] text-muted">
                   {other && <Dot color={other.color} size={8} />}
                   {t(out ? "drawer.agent.to" : "drawer.agent.from", { name: other?.name ?? "?" })}
@@ -461,7 +470,7 @@ function MessagesTab({ snap, agent }: { snap: OfficeSnapshot; agent: AgentConfig
         </ul>
       </div>
       <form
-        className="flex gap-2 border-t-[3px] border-ink bg-cream p-2"
+        className="flex gap-2 border-t-[3px] border-line bg-cream p-2"
         onSubmit={(e) => {
           e.preventDefault();
           send();
