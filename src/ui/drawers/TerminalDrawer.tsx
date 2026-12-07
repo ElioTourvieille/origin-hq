@@ -45,13 +45,13 @@ export function TerminalDrawer() {
           <div className="truncate text-[13px] text-muted">{t("drawer.terminal.intro")}</div>
         </div>
       </DrawerHeader>
-      <div className="flex flex-wrap items-center gap-2 border-b-[3px] border-ink bg-cream-2 px-3 py-1.5 text-[13px]">
+      <div className="flex flex-wrap items-center gap-2 border-b-[3px] border-line bg-cream-2 px-3 py-1.5 text-[13px]">
         <label className="text-muted" htmlFor="host-term-dir">
           {t("drawer.terminal.folder")}
         </label>
         <select
           id="host-term-dir"
-          className="min-w-0 max-w-full flex-1 border-2 border-ink bg-white px-1 py-0.5 text-[13px]"
+          className="min-w-0 max-w-full flex-1 border-2 border-line bg-paper px-1 py-0.5 text-[13px]"
           value={picking || !known ? OTHER : dir}
           onChange={(e) => {
             if (e.target.value === OTHER) {
@@ -81,7 +81,7 @@ export function TerminalDrawer() {
           >
             <input
               autoFocus
-              className="min-w-0 flex-1 border-2 border-ink bg-white px-1.5 py-0.5 font-term text-[16px]"
+              className="min-w-0 flex-1 border-2 border-line bg-paper px-1.5 py-0.5 font-term text-[16px]"
               placeholder={t("drawer.terminal.pathPlaceholder")}
               aria-label={t("drawer.terminal.pathAria")}
               value={other}
@@ -97,7 +97,7 @@ export function TerminalDrawer() {
         )}
       </div>
       {inAgent?.running && (
-        <div className="border-b-[3px] border-ink bg-[#fff3cf] px-3 py-1.5 text-[13px]">
+        <div className="border-b-[3px] border-line bg-warn-soft px-3 py-1.5 text-[13px]">
           {t("drawer.terminal.agentBusy", { name: inAgent.agent.name })}
         </div>
       )}

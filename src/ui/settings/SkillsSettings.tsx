@@ -29,7 +29,7 @@ export function SkillsSettings() {
         <SectionTitle>{t("settings.skills.listTitle")}</SectionTitle>
         {specs.length === 0 && <p className="text-[13px] text-muted">{t("settings.skills.empty")}</p>}
         {specs.map((s) => (
-          <div key={s.source} className="mb-2 flex flex-wrap items-center gap-2 border-[3px] border-ink bg-white p-2">
+          <div key={s.source} className="mb-2 flex flex-wrap items-center gap-2 border-[3px] border-line bg-paper p-2">
             <span className="font-term text-[17px]">{s.source}</span>
             <span className="chip font-term text-[14px]" title={s.skills.join(", ")}>
               {t(s.skills.length === 1 ? "skills.count.one" : "skills.count.other", { n: s.skills.length })}
@@ -45,7 +45,7 @@ export function SkillsSettings() {
         </button>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 border-[3px] border-ink bg-white p-3">
+      <section className="grid grid-cols-2 gap-3 border-[3px] border-line bg-paper p-3">
         <div className="col-span-2">
           <SectionTitle>{t("settings.skills.addTitle")}</SectionTitle>
         </div>

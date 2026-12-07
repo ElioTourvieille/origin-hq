@@ -22,7 +22,7 @@ export function ResourcesSection({ agent, status, team, machine }: { agent: Agen
   const mismatch = session ? sizeMismatch(r, session, machine) : false;
 
   return (
-    <section className="border-[3px] border-ink bg-white p-3">
+    <section className="border-[3px] border-line bg-paper p-3">
       <SectionTitle>{t("settings.resources.title")}</SectionTitle>
       <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("settings.resources.sizeLabel")}>
         <button
@@ -74,14 +74,14 @@ export function ResourcesSection({ agent, status, team, machine }: { agent: Agen
         </div>
       )}
 
-      <div className={`mt-3 border-2 px-2.5 py-1.5 text-[13px] ${budget.overMemory ? "border-orange bg-[#fff1d6]" : "border-cream-3 bg-cream"}`}>
+      <div className={`mt-3 border-2 px-2.5 py-1.5 text-[13px] ${budget.overMemory ? "border-orange bg-warn-soft" : "border-cream-3 bg-cream"}`}>
         <b>{t("settings.resources.team")}</b>{" "}
         {t(budget.count === 1 ? "settings.resources.budget.one" : "settings.resources.budget.other", { n: budget.count, cpus: budget.cpus, mem: fmtGb(budget.memoryGb), total: fmtGb(machine.memoryGb) })}
-        {budget.overMemory && <div className="text-[#a35d00]">{t("settings.resources.overMemory")}</div>}
+        {budget.overMemory && <div className="text-warn">{t("settings.resources.overMemory")}</div>}
       </div>
 
       {agent.mode === "sandbox" && session?.sandbox && (
-        <div className={`mt-3 flex items-center gap-2 text-[13px] ${mismatch ? "border-2 border-orange bg-[#fff1d6] px-2.5 py-1.5" : "text-muted"}`}>
+        <div className={`mt-3 flex items-center gap-2 text-[13px] ${mismatch ? "border-2 border-orange bg-warn-soft px-2.5 py-1.5" : "text-muted"}`}>
           <span className="flex-1">
             {t("settings.resources.nowHas", { cpus: session.sandbox.cpus, mem: fmtGb(session.sandbox.memoryGb) })}
             {mismatch && ` ${t("settings.resources.mismatch")}`}

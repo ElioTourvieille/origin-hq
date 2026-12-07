@@ -35,12 +35,12 @@ function AgentCard({ a, focused, n, now }: { a: AgentView; focused: boolean; n: 
         <span className="font-term text-[16px] text-muted">{ago(a.status.stateSince, now)}</span>
         {a.config.mode === "local" && <span className="chip text-[11px]">{t("team.local")}</span>}
         {items > 0 && (
-          <span className="chip text-[11px]" style={{ background: "#ffec27" }} title={t("team.itemsHint")}>
+          <span className="chip bg-yellow text-[11px]" title={t("team.itemsHint")}>
             {t("team.itemsForYou", { n: items })}
           </span>
         )}
         {blocked > 0 && (
-          <span className="chip text-[11px]" style={{ background: "#fff1d6" }} title={t("team.blockedHint")}>
+          <span className="chip bg-warn-soft text-[11px]" title={t("team.blockedHint")}>
             {t(blocked === 1 ? "team.blocked.one" : "team.blocked.other", { n: blocked })}
           </span>
         )}
@@ -69,8 +69,10 @@ export function TeamPanel() {
   const needs = team.filter((a) => a.status.state === "needs-input").length;
 
   return (
-    <section aria-label={t("team.title")} className="fixed bottom-[250px] left-4 top-[74px] z-10 flex w-[280px] flex-col gap-2">
-      <div className="flex items-center justify-between px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-cream [text-shadow:0_2px_0_#241a2e]">
+    // The section reserves the column; only its header and cards take the pointer, so the office
+    // below the last card can still be dragged, hovered and clicked.
+    <section aria-label={t("team.title")} className="pointer-events-none fixed bottom-[250px] left-4 top-[74px] z-10 flex w-[280px] flex-col gap-2">
+      <div className="pointer-events-auto flex items-center justify-between px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-snow [text-shadow:0_2px_0_#241a2e]">
         <span>
           {t("team.title")} · {team.length}
           {needs > 0 && <span className="ml-2 text-yellow">{t(needs === 1 ? "team.needYou.one" : "team.needYou.other", { n: needs })}</span>}
@@ -79,7 +81,7 @@ export function TeamPanel() {
           {t("team.addAgent")}
         </button>
       </div>
-      <div className="scroll-thin flex min-h-0 flex-col gap-2.5 overflow-y-auto pb-2 pl-4 -ml-4 pr-1">
+      <div className="scroll-thin pointer-events-auto flex min-h-0 flex-col gap-2.5 overflow-y-auto pb-2 pl-4 -ml-4 pr-1">
         {team.map((a, i) => (
           <AgentCard key={a.config.id} a={a} n={i + 1} now={now} focused={drawer?.kind === "agent" && drawer.id === a.config.id} />
         ))}
