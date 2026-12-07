@@ -6,7 +6,7 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  id-token: write
 
 jobs:
   publish:
@@ -20,8 +20,7 @@ jobs:
         with:
           node-version: 20
           cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: "@eliotourvieille"
+          registry-url: https://registry.npmjs.org
       - name: Tag matches package.json version
         run: |
           v="$(node -p "require('./package.json').version")"
@@ -33,6 +32,6 @@ jobs:
       - run: pnpm test:unit
       - run: pnpm typecheck
       - run: pnpm build
-      - run: npm publish
+      - run: npm publish --provenance --access public
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
